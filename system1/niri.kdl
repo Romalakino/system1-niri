@@ -1,0 +1,29 @@
+layout {
+    gaps 14
+    focus-ring { off; }
+    border {
+        on
+        width 2
+        inactive-color "#666666"
+    }
+    shadow {
+        on
+        offset x=5 y=5
+        softness 0
+        spread 0
+        color "#000000"
+        inactive-color "#00000000"
+    }
+}
+window-rule {
+    geometry-corner-radius 0
+    background-effect { blur false; }
+}
+window-rule {
+    match is-active=false
+    opacity 0.9
+}
+layer-rule {
+    match namespace="^system1-bg$"
+    place-within-backdrop true
+}

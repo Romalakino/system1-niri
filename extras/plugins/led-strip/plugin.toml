@@ -1,0 +1,27 @@
+id = "vlad-dev/led-strip"
+name = "LED Strip (vlad)"
+version = "1.0.0"
+plugin_api = 32
+author = "vlad"
+license = "MIT"
+icon = "bulb"
+description = "Управление ELK-BLEDOB: цвет обложки под музыку, Ambilight, цвет, нагрузка CPU и радуга."
+tags = ["shortcut", "panel", "lighting"]
+dependencies = ["python3", "gpu-screen-recorder", "ffmpeg", "parec", "playerctl"]
+
+[[shortcut]]
+id = "led"
+entry = "shortcut.luau"
+
+[[widget]]
+id = "led_widget"
+entry = "widget.luau"
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+width = 380
+height = 600
+placement = "attached"
+position = "auto"
+open_near_click = true

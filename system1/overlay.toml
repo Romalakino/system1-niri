@@ -1,0 +1,120 @@
+
+[shell]
+font_family = "Departure Mono"
+corner_radius_scale = 0.0
+popup_shadows = false
+button_borders = true
+input_borders = true
+popup_borders = true
+card_borders = true
+
+    [shell.panel]
+    transparency_mode = "soft"
+    borders = true
+    border_color = "on_surface"
+    border_width = 2.0
+    shadow = false
+    list_item_background = true
+
+    [shell.window_switcher]
+    style = "compact"
+
+[bar.default]
+start = ["group:left"]
+center = ["group:middle"]
+end = ["group:right"]
+background_opacity = 0.0
+capsule = false
+shadow = false
+compositor_blur = false
+radius = 0
+radius_top_left = 0
+radius_top_right = 0
+concave_edge_corners = false
+radius_bottom_left = 0
+radius_bottom_right = 0
+
+
+[bar.default.dead_zone]
+click_through = true
+
+[[bar.default.capsule_group]]
+id = "left"
+members = ["launcher", "workspaces"]
+enabled = true
+fill = "surface"
+border_width = 0.0
+opacity = 1.0
+padding = 10.0
+radius = 0
+
+[[bar.default.capsule_group]]
+id = "middle"
+members = ["clock", "recorder"]
+enabled = true
+fill = "surface"
+border_width = 0.0
+opacity = 1.0
+padding = 10.0
+radius = 0
+
+[[bar.default.capsule_group]]
+id = "right"
+members = ["tray", "notifications", "bluetooth", "volume", "battery", "control-center", "brightness", "session"]
+enabled = true
+fill = "surface"
+border_width = 0.0
+opacity = 1.0
+padding = 10.0
+radius = 0
+
+[widget.workspaces]
+style = "regular"
+show_labels = true
+capsule = false
+pill_scale = 1.0
+capsule_radius = 0
+active_pill_size = 1.6
+inactive_pill_size = 1.0
+focused_color = "primary"
+occupied_color = "surface_container"
+empty_color = "surface"
+
+[widget.session]
+color = "on_surface"
+
+[osd]
+border = true
+border_color = "on_surface"
+border_width = 2
+
+[dock]
+enabled = true
+smart_auto_hide = true
+icon_size = 38
+reserve_space = false
+radius = 0
+radius_top_left = 0
+radius_top_right = 0
+radius_bottom_left = 0
+radius_bottom_right = 0
+concave_edge_corners = false
+compositor_blur = false
+background_opacity = 1.0
+
+[hooks]
+started = ["~/.config/system1/bin/sync-mode"]
+theme_mode_changed = ["~/.config/system1/bin/sync-mode"]
+
+[idle]
+behavior_order = ["system1-saver", "lock", "screen-off", "lock-and-suspend"]
+
+[idle.behavior.system1-saver]
+action = "command"
+enabled = true
+timeout = 180.0
+command = "systemctl --user start system1-saver.service"
+resume_command = "systemctl --user stop system1-saver.service"
+
+[wallpaper]
+enabled = false

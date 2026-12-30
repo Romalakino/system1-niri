@@ -1,0 +1,16 @@
+[Unit]
+Description=Hide the Noctalia top bar on an idle empty Niri desktop
+PartOf=graphical-session.target
+After=graphical-session-pre.target niri.service
+ConditionEnvironment=NIRI_SOCKET
+
+[Service]
+Type=simple
+Environment=IDLE_SECONDS=10
+ExecStart=/usr/bin/python3 %h/.local/lib/niri-idle-bar/bar.py ${IDLE_SECONDS}
+ExecStopPost=/usr/bin/python3 %h/.local/lib/niri-idle-bar/bar.py restore
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

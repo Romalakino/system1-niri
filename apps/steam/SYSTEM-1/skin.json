@@ -1,0 +1,8 @@
+{
+ "name":"SYSTEM-1",
+ "author":"Romalakino",
+ "description":"Monochrome Steam library with red controls and Departure Mono.",
+ "version":"1.0.0",
+ "UseDefaultPatches":false,
+ "Patches":[{"MatchRegexString":"^Steam$","TargetCss":"system1.css"},{"MatchRegexString":"Menu$","TargetCss":"system1.css"},{"MatchRegexString":"Supernav$","TargetCss":"system1.css"}]
+}

@@ -1,0 +1,6 @@
+#!/bin/sh
+root="$HOME/.config/system1"
+if [ -e "$HOME/.config/noctalia/system1.toml" ] && [ -f "$root/noctalia/assets/fonts/noctalia-tabler.ttf" ] && sha256sum -c --status "$root/noctalia/base.sha256"; then
+    export NOCTALIA_LIBRARY_ASSETS_DIR="$root/noctalia/assets"
+fi
+exec /usr/bin/noctalia

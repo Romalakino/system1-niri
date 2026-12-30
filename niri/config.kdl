@@ -1,0 +1,10 @@
+include "./cfg/animation.kdl"
+include "./cfg/layout.kdl"
+include "./cfg/colors.kdl"
+include "./cfg/rules.kdl"
+include "./cfg/keybinds.kdl"
+include "../system1/niri.kdl"
+include "./cfg/firefox-pip.kdl"
+include "./cfg/firefox-glass.kdl"
+prefer-no-csd
+spawn-sh-at-startup "exec ~/.config/system1/bin/shell"

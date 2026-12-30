@@ -1,0 +1,12 @@
+[Unit]
+Description=SYSTEM-1 animated sky for Niri
+PartOf=graphical-session.target
+After=graphical-session-pre.target niri.service
+ConditionEnvironment=NIRI_SOCKET
+[Service]
+ExecStart=%h/.config/system1/bin/system1-bg
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+[Install]
+WantedBy=graphical-session.target

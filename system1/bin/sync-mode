@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+mode=$(noctalia msg theme-mode-get)
+case "$mode" in light|dark) ;; *) exit 1 ;; esac
+dir="${XDG_CACHE_HOME:-$HOME/.cache}/system1"
+mkdir -p "$dir"
+printf '%s\n' "$mode" > "$dir/mode.new.$$"
+mv "$dir/mode.new.$$" "$dir/mode"
+[ -e "$HOME/.config/noctalia/system1.toml" ] || exit 0
+case "$mode" in dark) icons=System1-Dark;; light) icons=System1-Light;; esac
+if [ -f "$HOME/.local/share/icons/$icons/index.theme" ]; then
+    if command -v kwriteconfig6 >/dev/null; then kwriteconfig6 --file kdeglobals --group Icons --key Theme "$icons"; fi
+    if command -v gsettings >/dev/null; then gsettings set org.gnome.desktop.interface icon-theme "$icons"; fi
+    # Noctalia watches GTK settings for CLOSE_WRITE but polls GSettings every 60s.
+    # Notify its watcher without changing GTK settings or creating a file.
+    gtk="$HOME/.config/gtk-3.0/settings.ini"
+    if [ -f "$gtk" ] && [ -w "$gtk" ]; then
+        : >> "$gtk"
+    fi
+fi
+
+
+# SYSTEM-1 Spicetify theme reads only this local mode value.
+xpui=/opt/spotify/Apps/xpui
+if [ -f "$xpui/user.css" ] && grep -q "SYSTEM-1 daylight" "$xpui/user.css" && [ -w "$xpui" ]; then
+    (umask 077; printf '"%s"\n' "$mode" > "$xpui/system1-mode.json.new.$$" &&
+        mv -f "$xpui/system1-mode.json.new.$$" "$xpui/system1-mode.json")
+fi

@@ -1,0 +1,6 @@
+id = "system1-theme"
+name = "System1 Theme"
+version = "1.0.0"
+contract = "1.20"
+entry = "init.js"
+description = "Monochrome black/white/red theme matching the Noctalia System1 palette"

@@ -1,0 +1,12 @@
+[Unit]
+Description=Spotify lyrics bridge receiver for the Noctalia spotify-island plugin
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/dev/noctalia-plugins/spotify-island/bridge/receiver.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,424 @@
+/* SYSTEM-1 | Firefox desktop chrome */
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+:root {
+ --s1-red: #ff0000;
+ --s1-font: "Departure Mono", monospace;
+ --toolbox-background-color:#000!important;
+ --toolbox-background-color-inactive:#000!important;
+ --toolbox-textcolor:#fff!important;
+ --toolbar-bgcolor:#080808!important;
+ --toolbar-color:white!important;
+ --toolbar-field-background-color:#000!important;
+ --toolbar-field-focus-background-color:#000!important;
+ --toolbar-field-color:#eee!important;
+ --toolbar-field-focus-color:white!important;
+ --toolbar-field-border-color:#484848!important;
+ --toolbar-field-border-color-focus:var(--s1-red)!important;
+ --toolbarbutton-hover-background:#292929!important;
+ --toolbarbutton-active-background:#500000!important;
+ --toolbarbutton-border-radius:0px!important;
+ --tab-border-radius:0px!important;
+ --tab-selected-textcolor:white!important;
+ --tab-background-color-selected:#cc0000!important;
+ --arrowpanel-background:#090909!important;
+ --arrowpanel-color:white!important;
+ --arrowpanel-border-color:#656565!important;
+ --arrowpanel-border-radius:0px!important;
+ --arrowpanel-menuitem-border-radius:0px!important;
+ --panel-separator-color:#414141!important;
+ --focus-outline-color:var(--s1-red)!important;
+ --lwt-toolbarbutton-icon-fill:white!important;
+ --urlbarView-highlight-background:#360000!important;
+ --urlbarView-highlight-color:white!important;
+ --urlbarView-url-color:#ccc!important;
+ --chrome-content-separator-color:#404040!important;
+}
+#navigator-toolbox, #TabsToolbar, #toolbar-menubar {background:#000!important;color:#fff!important}
+#nav-bar,#PersonalToolbar {background:#090909!important;color:#fff!important;box-shadow:none!important}
+#navigator-toolbox, #urlbar, #mainPopupSet, panel, menupopup, #sidebar-box, #FindToolbar, findbar {
+ font-family:var(--s1-font)!important;font-size:13px!important;
+}
+#navigator-toolbox :is(label, input, button, .tab-label), panel :is(label,button), .urlbarView, menuitem, menu {
+ font-family:var(--s1-font)!important;
+}
+.tab-background {border-radius:0!important;box-shadow:none!important;background:#101010!important;border:1px solid #222!important}
+.tabbrowser-tab:hover .tab-background {background:#222!important;border-color:#555!important}
+.tabbrowser-tab:is([selected],[visually-selected]) .tab-background {
+ background:#cc0000!important; border-color:#ff0000!important; box-shadow:none!important; outline:none!important;
+}
+.tabbrowser-tab[multiselected]:not([selected]) .tab-background {background:#440000!important}
+.tab-label {color:#ddd!important;font-size:12px!important}
+.tabbrowser-tab:is([selected],:hover) .tab-label {color:white!important}
+.tab-close-button, .toolbarbutton-icon, .toolbarbutton-badge-stack, toolbarbutton, .urlbar-page-action,
+.urlbarView-row-inner, .urlbarView-row, .urlbar-input-container, .urlbar-background,
+#urlbar-background, #searchbar, .subviewbutton, .bookmark-item, .identity-box-button, .urlbarView-button,
+#identity-icon-box, #urlbar-searchmode-switcher, #urlbar-search-mode-indicator {border-radius:0!important}
+.tab-close-button:hover,.titlebar-close:hover {background:#cf0000!important;color:#fff!important}
+#urlbar {
+ --urlbar-background-border-radius:0px!important;
+ --urlbarview-border-radius:0px!important;
+ --urlbar-background-box-shadow-open:none!important;
+ font-size:13px!important;
+}
+#urlbar :is(.urlbar-background,#urlbar-background) {background:#000!important;border:1px solid #555!important;box-shadow:none!important}
+#urlbar:is([focused],[open]) :is(.urlbar-background,#urlbar-background) {border-color:#f00!important}
+#urlbar-input {caret-color:red!important}
+#urlbar-input::selection {background:#c00!important;color:white!important}
+.urlbarView-row[selected] .urlbarView-row-inner, .subviewbutton:hover, menuitem[_moz-menuactive], menu[_moz-menuactive] {
+ background:#360000!important;color:#fff!important;box-shadow:inset 3px 0 #f00!important
+}
+#tabs-newtab-button:hover,#new-tab-button:hover,#PanelUI-menu-button:hover,#star-button[starred],
+#reload-button:hover,#back-button:hover,#forward-button:hover {color:#f00!important;fill:#f00!important}
+menupopup {--panel-background:#090909!important;--panel-color:#fff!important;--panel-border-color:#555!important;--panel-border-radius:0px!important}
+#sidebar-header,findbar {background:#090909!important;color:#fff!important}
+}
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+ menupopup, panel[type="arrow"] {
+  --panel-background-color:#090909!important;
+  --panel-color:#fff!important;
+  --panel-border-radius:0px!important;
+  --panel-border-color:#555!important;
+ }
+ menupopup::part(content) {background:#090909!important;color:#fff!important}
+ menupopup :is(menuitem,menu) {border-radius:0!important}
+ menupopup menuseparator {border-color:#404040!important}
+}
+
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+:is(#sidebar-button) .toolbarbutton-icon {list-style-image:url("side.svg")!important}
+:is(#back-button) .toolbarbutton-icon {list-style-image:url("back.svg")!important}
+:is(#forward-button) .toolbarbutton-icon {list-style-image:url("forward.svg")!important}
+:is(#reload-button) .toolbarbutton-icon {list-style-image:url("reload.svg")!important}
+:is(#downloads-button:not([progress]):not([attention])) .toolbarbutton-icon {list-style-image:url("download.svg")!important}
+:is(#unified-extensions-button) .toolbarbutton-icon {list-style-image:url("extensions.svg")!important}
+:is(#PanelUI-menu-button) .toolbarbutton-icon {list-style-image:url("menu.svg")!important}
+:is(#tabs-newtab-button, #new-tab-button) .toolbarbutton-icon {list-style-image:url("plus.svg")!important}
+
+#nav-bar .toolbarbutton-1:hover .toolbarbutton-icon,
+#nav-bar .toolbarbutton-1:hover .toolbarbutton-badge-stack {background-color:#420000!important}
+#nav-bar .webextension-browser-action .toolbarbutton-icon,
+#PersonalToolbar .bookmark-item:not([container]) > .toolbarbutton-icon,
+.tabbrowser-tab:not([selected]) .tab-icon-image {filter:grayscale(1) contrast(1.25) brightness(1.2)!important}
+#PersonalToolbar .bookmark-item:hover > .toolbarbutton-icon,
+#nav-bar .webextension-browser-action:hover .toolbarbutton-icon,
+.tabbrowser-tab:hover .tab-icon-image {filter:none!important}
+#PersonalToolbar {background:#050505!important;border-top:1px solid #252525!important;min-height:30px!important}
+#PersonalToolbar .bookmark-item {padding-inline:7px!important;margin:1px!important;border-inline-end:1px solid #303030!important}
+#PersonalToolbar .bookmark-item:hover {background:#390000!important;box-shadow:inset 0 -2px red!important}
+#PersonalToolbar .bookmark-item > .toolbarbutton-text {font-size:12px!important;color:#eee!important}
+.searchmode-switcher::part(button) {border-radius:0!important;background:#151515!important}
+.searchmode-switcher-content > :first-child {filter:grayscale(1)!important}
+#urlbar .searchmode-switcher {--button-border-radius:0px!important}
+}
+
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+ #PersonalToolbar .bookmark-item[label*="github" i]:not(:hover) > .toolbarbutton-icon {filter:grayscale(1) invert(1)!important}
+ .tabbrowser-tab[selected]:not(:hover) .tab-icon-image {filter:grayscale(1) brightness(1.3)!important}
+ #downloads-button:not([progress]):not([attention]) #downloads-indicator-icon {list-style-image:url("download.svg")!important}
+}
+
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+ #unified-extensions-panel {--panel-background-color:#050505!important;--panel-border-color:#666!important}
+ #unified-extensions-view .panel-header {background:#000!important;color:#fff!important;border-bottom:1px solid #f00!important}
+ #unified-extensions-view .panel-header :is(label,span,h1) {color:white!important}
+ #unified-extensions-view .unified-extensions-item-row-wrapper {border-bottom:1px solid #252525!important;border-radius:0!important}
+ #unified-extensions-view .unified-extensions-item-row-wrapper:hover {background:#260000!important;box-shadow:inset 3px 0 red!important}
+ #unified-extensions-view .unified-extensions-item-message {font-size:12px!important;color:#aaa!important}
+ #unified-extensions-view .unified-extensions-item-menu-button {color:#fff!important;border-radius:0!important}
+ #unified-extensions-view .unified-extensions-item-menu-button:hover {background:#c00!important}
+ #unified-extensions-manage-extensions {border-top:1px solid #555!important}
+ #unified-extensions-view .unified-extensions-item-action-button :is(.toolbarbutton-icon,.unified-extensions-item-icon) {
+   filter:grayscale(1) brightness(1.3)!important;image-rendering:pixelated!important;
+ }
+ #unified-extensions-view .unified-extensions-item-action-button[data-extensionid="opencode-browser@vymalo.com"] :is(.toolbarbutton-icon,.unified-extensions-item-icon) {
+   content:url("extension-0.svg")!important;list-style-image:url("extension-0.svg")!important;filter:none!important;
+ }
+ #unified-extensions-view .unified-extensions-item-action-button[data-extensionid="{36bdf805-c6f2-4f41-94d2-9b646342c1dc}"] :is(.toolbarbutton-icon,.unified-extensions-item-icon) {
+   content:url("extension-1.svg")!important;list-style-image:url("extension-1.svg")!important;filter:none!important;
+ }
+ #unified-extensions-view .unified-extensions-item-action-button[data-extensionid="tubernet@tubernet.app"] :is(.toolbarbutton-icon,.unified-extensions-item-icon) {
+   content:url("extension-2.svg")!important;list-style-image:url("extension-2.svg")!important;filter:none!important;
+ }
+ #unified-extensions-view .unified-extensions-item-action-button[data-extensionid="support@xsecvpn.com"] :is(.toolbarbutton-icon,.unified-extensions-item-icon) {
+   content:url("extension-3.svg")!important;list-style-image:url("extension-3.svg")!important;filter:none!important;
+ }
+ #unified-extensions-view .unified-extensions-item-action-button[data-extensionid="addon@darkreader.org"] :is(.toolbarbutton-icon,.unified-extensions-item-icon) {
+   content:url("extension-4.svg")!important;list-style-image:url("extension-4.svg")!important;filter:none!important;
+ }
+ #unified-extensions-view .unified-extensions-item-action-button[data-extensionid="{16f963cb-ddd7-4af6-b60d-13269ac96e2a}"] :is(.toolbarbutton-icon,.unified-extensions-item-icon) {
+   content:url("find.svg")!important;list-style-image:url("find.svg")!important;filter:none!important;
+ }
+ #unified-extensions-view .unified-extensions-item-action-button[data-extensionid="{60493d8c-aec8-448e-a247-5d2cfa047d69}"] :is(.toolbarbutton-icon,.unified-extensions-item-icon) {
+   content:url("extension-6.svg")!important;list-style-image:url("extension-6.svg")!important;filter:none!important;
+ }
+ #unified-extensions-view .unified-extensions-item-action-button[data-extensionid="foxyproxy@eric.h.jung"] :is(.toolbarbutton-icon,.unified-extensions-item-icon) {
+   content:url("extension-7.svg")!important;list-style-image:url("extension-7.svg")!important;filter:none!important;
+ }
+ #unified-extensions-view .unified-extensions-item-action-button[data-extensionid="{05528bd5-3341-4084-bac0-c3a61d568e44}"] :is(.toolbarbutton-icon,.unified-extensions-item-icon) {
+   content:url("extension-8.svg")!important;list-style-image:url("extension-8.svg")!important;filter:none!important;
+ }
+}
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+ #unified-extensions-view .unified-extensions-item-action-button[data-extensionid="foxyproxy@eric.h.jung"] .toolbarbutton-badge {
+   background:#c00!important;color:white!important;border-radius:0!important;box-shadow:0 0 0 1px black!important;
+ }
+ #unified-extensions-view .unified-extensions-item:last-child .unified-extensions-item-row-wrapper,
+ #unified-extensions-manage-extensions {border:none!important}
+}
+
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+ #TabsToolbar {box-shadow:inset 0 -1px #e00000!important}
+ .tabbrowser-tab:hover:not([selected]) .tab-background {background:#380000!important;border-color:red!important}
+ .tabbrowser-tab[selected] .tab-content {color:white!important}
+ #urlbar .searchmode-switcher::part(button) {background:#c00!important;color:white!important}
+ #urlbar :is(.urlbar-background,#urlbar-background) {box-shadow:inset 3px 0 #f00!important}
+ #urlbar:is([focused],[open]) :is(.urlbar-background,#urlbar-background) {box-shadow:inset 0 -1px red!important}
+ #PersonalToolbar .bookmark-item[label*="Chatgpt" i]:not(:hover) > .toolbarbutton-icon {filter:grayscale(1) invert(1)!important}
+ #PersonalToolbar .bookmark-item:hover {background:#c00!important;box-shadow:none!important}
+ #PanelUI-menu-button .toolbarbutton-icon {background-color:#bf0000!important}
+ #nav-bar #PanelUI-menu-button:hover .toolbarbutton-icon {background-color:#f00!important}
+ #tabs-newtab-button .toolbarbutton-icon, #new-tab-button .toolbarbutton-icon {background-color:#360000!important}
+}
+
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+#PersonalToolbar .bookmark-item[label*="Gmail" i]:not(:hover) > .toolbarbutton-icon {content:url("mark-0.svg")!important;filter:none!important}
+#PersonalToolbar .bookmark-item[label*="YouTube" i]:not(:hover) > .toolbarbutton-icon, .tabbrowser-tab[label*="YouTube" i]:not(:hover,[selected]) .tab-icon-image {content:url("mark-1.svg")!important;filter:none!important}
+#PersonalToolbar .bookmark-item[label*="gemini" i]:not(:hover) > .toolbarbutton-icon {content:url("mark-2.svg")!important;filter:none!important}
+#PersonalToolbar .bookmark-item[label*="Agent Router" i]:not(:hover) > .toolbarbutton-icon {content:url("mark-3.svg")!important;filter:none!important}
+.tabbrowser-tab[label="Новая вкладка"]:not(:hover,[selected]) .tab-icon-image {content:url("mark-4.svg")!important;filter:none!important}
+ #urlbar .searchmode-switcher {--urlbar-box-background-color:#b00!important;--button-background-color-muted:#b00!important}
+}
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+ :root#main-window, #main-window > body, #browser, #appcontent, .browserStack, .browserContainer,
+ #tabbrowser-tabbox, #tabbrowser-tabpanels, #tabbrowser-tabpanels > *, .browserSidebarContainer,
+ browser[type="content"], #tabbrowser-tabpanels .deck-selected {
+   --tabpanel-background-color:transparent!important;
+   --browser-area-background:transparent!important;
+   background:transparent!important;
+ }
+}
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+ :root:not(:has(.tabbrowser-tab[selected]:is([label="Новая вкладка"],[label="New Tab"],[label="Firefox Home"],[label="Firefox"],[label="Домашняя страница Firefox"]))) .browserStack, :root:has(#urlbar[pageproxystate="valid"]) .browserStack {background:white!important}
+}
+
+/* SYSTEM-1 daylight */
+@media (prefers-color-scheme: light) {
+/* SYSTEM-1 | Firefox desktop chrome */
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+:root {
+ --s1-red: #bd0010;
+ --s1-font: "Departure Mono", monospace;
+ --toolbox-background-color:#e6e6e6!important;
+ --toolbox-background-color-inactive:#e6e6e6!important;
+ --toolbox-textcolor:#131313!important;
+ --toolbar-bgcolor:#dedede!important;
+ --toolbar-color:#131313!important;
+ --toolbar-field-background-color:#e6e6e6!important;
+ --toolbar-field-focus-background-color:#e6e6e6!important;
+ --toolbar-field-color:#131313!important;
+ --toolbar-field-focus-color:#131313!important;
+ --toolbar-field-border-color:#858585!important;
+ --toolbar-field-border-color-focus:var(--s1-red)!important;
+ --toolbarbutton-hover-background:#d6d6d6!important;
+ --toolbarbutton-active-background:#ffdddd!important;
+ --toolbarbutton-border-radius:0px!important;
+ --tab-border-radius:0px!important;
+ --tab-selected-textcolor:#131313!important;
+ --tab-background-color-selected:#bd0010!important;
+ --arrowpanel-background:#dddddd!important;
+ --arrowpanel-color:#131313!important;
+ --arrowpanel-border-color:#858585!important;
+ --arrowpanel-border-radius:0px!important;
+ --arrowpanel-menuitem-border-radius:0px!important;
+ --panel-separator-color:#858585!important;
+ --focus-outline-color:var(--s1-red)!important;
+ --lwt-toolbarbutton-icon-fill:#131313!important;
+ --urlbarView-highlight-background:#ffdddd!important;
+ --urlbarView-highlight-color:#131313!important;
+ --urlbarView-url-color:#333333!important;
+ --chrome-content-separator-color:#858585!important;
+}
+#navigator-toolbox, #TabsToolbar, #toolbar-menubar {background:#e6e6e6!important;color:#131313!important}
+#nav-bar,#PersonalToolbar {background:#dddddd!important;color:#131313!important;box-shadow:none!important}
+#navigator-toolbox, #urlbar, #mainPopupSet, panel, menupopup, #sidebar-box, #FindToolbar, findbar {
+ font-family:var(--s1-font)!important;font-size:13px!important;
+}
+#navigator-toolbox :is(label, input, button, .tab-label), panel :is(label,button), .urlbarView, menuitem, menu {
+ font-family:var(--s1-font)!important;
+}
+.tab-background {border-radius:0!important;box-shadow:none!important;background:#d6d6d6!important;border:1px solid #cdcdcd!important}
+.tabbrowser-tab:hover .tab-background {background:#cdcdcd!important;border-color:#858585!important}
+.tabbrowser-tab:is([selected],[visually-selected]) .tab-background {
+ background:#bd0010!important; border-color:#bd0010!important; box-shadow:none!important; outline:none!important;
+}
+.tabbrowser-tab[multiselected]:not([selected]) .tab-background {background:#ffdddd!important}
+.tab-label {color:#222222!important;font-size:12px!important}
+.tabbrowser-tab:is([selected],:hover) .tab-label {color:#131313!important}
+.tab-close-button, .toolbarbutton-icon, .toolbarbutton-badge-stack, toolbarbutton, .urlbar-page-action,
+.urlbarView-row-inner, .urlbarView-row, .urlbar-input-container, .urlbar-background,
+#urlbar-background, #searchbar, .subviewbutton, .bookmark-item, .identity-box-button, .urlbarView-button,
+#identity-icon-box, #urlbar-searchmode-switcher, #urlbar-search-mode-indicator {border-radius:0!important}
+.tab-close-button:hover,.titlebar-close:hover {background:#bd0010!important;color:#131313!important}
+#urlbar {
+ --urlbar-background-border-radius:0px!important;
+ --urlbarview-border-radius:0px!important;
+ --urlbar-background-box-shadow-open:none!important;
+ font-size:13px!important;
+}
+#urlbar :is(.urlbar-background,#urlbar-background) {background:#e6e6e6!important;border:1px solid #858585!important;box-shadow:none!important}
+#urlbar:is([focused],[open]) :is(.urlbar-background,#urlbar-background) {border-color:#bd0010!important}
+#urlbar-input {caret-color:red!important}
+#urlbar-input::selection {background:#bd0010!important;color:#131313!important}
+.urlbarView-row[selected] .urlbarView-row-inner, .subviewbutton:hover, menuitem[_moz-menuactive], menu[_moz-menuactive] {
+ background:#ffdddd!important;color:#131313!important;box-shadow:inset 3px 0 #bd0010!important
+}
+#tabs-newtab-button:hover,#new-tab-button:hover,#PanelUI-menu-button:hover,#star-button[starred],
+#reload-button:hover,#back-button:hover,#forward-button:hover {color:#bd0010!important;fill:#bd0010!important}
+menupopup {--panel-background:#dddddd!important;--panel-color:#131313!important;--panel-border-color:#858585!important;--panel-border-radius:0px!important}
+#sidebar-header,findbar {background:#dddddd!important;color:#131313!important}
+}
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+ menupopup, panel[type="arrow"] {
+  --panel-background-color:#dddddd!important;
+  --panel-color:#131313!important;
+  --panel-border-radius:0px!important;
+  --panel-border-color:#858585!important;
+ }
+ menupopup::part(content) {background:#dddddd!important;color:#131313!important}
+ menupopup :is(menuitem,menu) {border-radius:0!important}
+ menupopup menuseparator {border-color:#858585!important}
+}
+
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+:is(#sidebar-button) .toolbarbutton-icon {list-style-image:url("day-side.svg")!important}
+:is(#back-button) .toolbarbutton-icon {list-style-image:url("day-back.svg")!important}
+:is(#forward-button) .toolbarbutton-icon {list-style-image:url("day-forward.svg")!important}
+:is(#reload-button) .toolbarbutton-icon {list-style-image:url("day-reload.svg")!important}
+:is(#downloads-button:not([progress]):not([attention])) .toolbarbutton-icon {list-style-image:url("day-download.svg")!important}
+:is(#unified-extensions-button) .toolbarbutton-icon {list-style-image:url("day-extensions.svg")!important}
+:is(#PanelUI-menu-button) .toolbarbutton-icon {list-style-image:url("menu.svg")!important}
+:is(#tabs-newtab-button, #new-tab-button) .toolbarbutton-icon {list-style-image:url("day-plus.svg")!important}
+
+#nav-bar .toolbarbutton-1:hover .toolbarbutton-icon,
+#nav-bar .toolbarbutton-1:hover .toolbarbutton-badge-stack {background-color:#ffdddd!important}
+#nav-bar .webextension-browser-action .toolbarbutton-icon,
+#PersonalToolbar .bookmark-item:not([container]) > .toolbarbutton-icon,
+.tabbrowser-tab:not([selected]) .tab-icon-image {filter:grayscale(1) contrast(1.25) brightness(.76)!important}
+#PersonalToolbar .bookmark-item:hover > .toolbarbutton-icon,
+#nav-bar .webextension-browser-action:hover .toolbarbutton-icon,
+.tabbrowser-tab:hover .tab-icon-image {filter:none!important}
+#PersonalToolbar {background:#e1e1e1!important;border-top:1px solid #dadada!important;min-height:30px!important}
+#PersonalToolbar .bookmark-item {padding-inline:7px!important;margin:1px!important;border-inline-end:1px solid #cfcfcf!important}
+#PersonalToolbar .bookmark-item:hover {background:#ffdddd!important;box-shadow:inset 0 -2px red!important}
+#PersonalToolbar .bookmark-item > .toolbarbutton-text {font-size:12px!important;color:#131313!important}
+.searchmode-switcher::part(button) {border-radius:0!important;background:#dadada!important}
+.searchmode-switcher-content > :first-child {filter:grayscale(1)!important}
+#urlbar .searchmode-switcher {--button-border-radius:0px!important}
+}
+
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+ #PersonalToolbar .bookmark-item[label*="github" i]:not(:hover) > .toolbarbutton-icon {filter:grayscale(1)!important}
+ .tabbrowser-tab[selected]:not(:hover) .tab-icon-image {filter:grayscale(1) brightness(1.3)!important}
+ #downloads-button:not([progress]):not([attention]) #downloads-indicator-icon {list-style-image:url("day-download.svg")!important}
+}
+
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+ #unified-extensions-panel {--panel-background-color:#e1e1e1!important;--panel-border-color:#858585!important}
+ #unified-extensions-view .panel-header {background:#e6e6e6!important;color:#131313!important;border-bottom:1px solid #bd0010!important}
+ #unified-extensions-view .panel-header :is(label,span,h1) {color:#131313!important}
+ #unified-extensions-view .unified-extensions-item-row-wrapper {border-bottom:1px solid #dadada!important;border-radius:0!important}
+ #unified-extensions-view .unified-extensions-item-row-wrapper:hover {background:#ffdddd!important;box-shadow:inset 3px 0 red!important}
+ #unified-extensions-view .unified-extensions-item-message {font-size:12px!important;color:#525252!important}
+ #unified-extensions-view .unified-extensions-item-menu-button {color:#131313!important;border-radius:0!important}
+ #unified-extensions-view .unified-extensions-item-menu-button:hover {background:#bd0010!important}
+ #unified-extensions-manage-extensions {border-top:1px solid #858585!important}
+ #unified-extensions-view .unified-extensions-item-action-button :is(.toolbarbutton-icon,.unified-extensions-item-icon) {
+   filter:grayscale(1) brightness(1.3)!important;image-rendering:pixelated!important;
+ }
+ #unified-extensions-view .unified-extensions-item-action-button[data-extensionid="opencode-browser@vymalo.com"] :is(.toolbarbutton-icon,.unified-extensions-item-icon) {
+   content:url("day-extension-0.svg")!important;list-style-image:url("day-extension-0.svg")!important;filter:none!important;
+ }
+ #unified-extensions-view .unified-extensions-item-action-button[data-extensionid="{36bdf805-c6f2-4f41-94d2-9b646342c1dc}"] :is(.toolbarbutton-icon,.unified-extensions-item-icon) {
+   content:url("day-extension-1.svg")!important;list-style-image:url("day-extension-1.svg")!important;filter:none!important;
+ }
+ #unified-extensions-view .unified-extensions-item-action-button[data-extensionid="tubernet@tubernet.app"] :is(.toolbarbutton-icon,.unified-extensions-item-icon) {
+   content:url("day-extension-2.svg")!important;list-style-image:url("day-extension-2.svg")!important;filter:none!important;
+ }
+ #unified-extensions-view .unified-extensions-item-action-button[data-extensionid="support@xsecvpn.com"] :is(.toolbarbutton-icon,.unified-extensions-item-icon) {
+   content:url("day-extension-3.svg")!important;list-style-image:url("day-extension-3.svg")!important;filter:none!important;
+ }
+ #unified-extensions-view .unified-extensions-item-action-button[data-extensionid="addon@darkreader.org"] :is(.toolbarbutton-icon,.unified-extensions-item-icon) {
+   content:url("day-extension-4.svg")!important;list-style-image:url("day-extension-4.svg")!important;filter:none!important;
+ }
+ #unified-extensions-view .unified-extensions-item-action-button[data-extensionid="{16f963cb-ddd7-4af6-b60d-13269ac96e2a}"] :is(.toolbarbutton-icon,.unified-extensions-item-icon) {
+   content:url("day-find.svg")!important;list-style-image:url("day-find.svg")!important;filter:none!important;
+ }
+ #unified-extensions-view .unified-extensions-item-action-button[data-extensionid="{60493d8c-aec8-448e-a247-5d2cfa047d69}"] :is(.toolbarbutton-icon,.unified-extensions-item-icon) {
+   content:url("day-extension-6.svg")!important;list-style-image:url("day-extension-6.svg")!important;filter:none!important;
+ }
+ #unified-extensions-view .unified-extensions-item-action-button[data-extensionid="foxyproxy@eric.h.jung"] :is(.toolbarbutton-icon,.unified-extensions-item-icon) {
+   content:url("day-extension-7.svg")!important;list-style-image:url("day-extension-7.svg")!important;filter:none!important;
+ }
+ #unified-extensions-view .unified-extensions-item-action-button[data-extensionid="{05528bd5-3341-4084-bac0-c3a61d568e44}"] :is(.toolbarbutton-icon,.unified-extensions-item-icon) {
+   content:url("day-extension-8.svg")!important;list-style-image:url("day-extension-8.svg")!important;filter:none!important;
+ }
+}
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+ #unified-extensions-view .unified-extensions-item-action-button[data-extensionid="foxyproxy@eric.h.jung"] .toolbarbutton-badge {
+   background:#bd0010!important;color:#131313!important;border-radius:0!important;box-shadow:0 0 0 1px #e6e6e6!important;
+ }
+ #unified-extensions-view .unified-extensions-item:last-child .unified-extensions-item-row-wrapper,
+ #unified-extensions-manage-extensions {border:none!important}
+}
+
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+ #TabsToolbar {box-shadow:inset 0 -1px #bd0010!important}
+ .tabbrowser-tab:hover:not([selected]) .tab-background {background:#ffdddd!important;border-color:red!important}
+ .tabbrowser-tab[selected] .tab-content {color:#131313!important}
+ #urlbar .searchmode-switcher::part(button) {background:#bd0010!important;color:#131313!important}
+ #urlbar :is(.urlbar-background,#urlbar-background) {box-shadow:inset 3px 0 #bd0010!important}
+ #urlbar:is([focused],[open]) :is(.urlbar-background,#urlbar-background) {box-shadow:inset 0 -1px red!important}
+ #PersonalToolbar .bookmark-item[label*="Chatgpt" i]:not(:hover) > .toolbarbutton-icon {filter:grayscale(1)!important}
+ #PersonalToolbar .bookmark-item:hover {background:#bd0010!important;box-shadow:none!important}
+ #PanelUI-menu-button .toolbarbutton-icon {background-color:#bd0010!important}
+ #nav-bar #PanelUI-menu-button:hover .toolbarbutton-icon {background-color:#bd0010!important}
+ #tabs-newtab-button .toolbarbutton-icon, #new-tab-button .toolbarbutton-icon {background-color:#ffdddd!important}
+}
+
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+#PersonalToolbar .bookmark-item[label*="Gmail" i]:not(:hover) > .toolbarbutton-icon {content:url("day-mark-0.svg")!important;filter:none!important}
+#PersonalToolbar .bookmark-item[label*="YouTube" i]:not(:hover) > .toolbarbutton-icon, .tabbrowser-tab[label*="YouTube" i]:not(:hover,[selected]) .tab-icon-image {content:url("day-mark-1.svg")!important;filter:none!important}
+#PersonalToolbar .bookmark-item[label*="gemini" i]:not(:hover) > .toolbarbutton-icon {content:url("day-mark-2.svg")!important;filter:none!important}
+#PersonalToolbar .bookmark-item[label*="Agent Router" i]:not(:hover) > .toolbarbutton-icon {content:url("day-mark-3.svg")!important;filter:none!important}
+.tabbrowser-tab[label="Новая вкладка"]:not(:hover,[selected]) .tab-icon-image {content:url("day-mark-4.svg")!important;filter:none!important}
+ #urlbar .searchmode-switcher {--urlbar-box-background-color:#bd0010!important;--button-background-color-muted:#bd0010!important}
+}
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+ :root#main-window, #main-window > body, #browser, #appcontent, .browserStack, .browserContainer,
+ #tabbrowser-tabbox, #tabbrowser-tabpanels, #tabbrowser-tabpanels > *, .browserSidebarContainer,
+ browser[type="content"], #tabbrowser-tabpanels .deck-selected {
+   --tabpanel-background-color:transparent!important;
+   --browser-area-background:transparent!important;
+   background:transparent!important;
+ }
+}
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+ :root:not(:has(.tabbrowser-tab[selected]:is([label="Новая вкладка"],[label="New Tab"],[label="Firefox Home"],[label="Firefox"],[label="Домашняя страница Firefox"]))) .browserStack, :root:has(#urlbar[pageproxystate="valid"]) .browserStack {background:white!important}
+}
+
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+ :root {color-scheme:light!important}
+ #navigator-toolbox, #nav-bar, #PersonalToolbar, #urlbar, panel, menupopup {color-scheme:light!important;color:#141414!important}
+ #urlbar-input, #urlbar-input::placeholder {color:#161616!important}
+ #urlbar-input::placeholder {opacity:.78!important}
+ #TabsToolbar .tabbrowser-tab[selected] :is(.tab-content,.tab-label,.tab-close-button),
+ #PersonalToolbar .bookmark-item:hover > .toolbarbutton-text,
+ #urlbar .searchmode-switcher::part(button), #urlbar-input::selection,
+ #unified-extensions-view .toolbarbutton-badge,.tab-close-button:hover,.titlebar-close:hover {color:white!important}
+ #PersonalToolbar .bookmark-item:hover {background:#ffe0e0!important}
+ #PersonalToolbar .bookmark-item:hover > .toolbarbutton-text {color:#161616!important}
+ .tabbrowser-tab:not([selected]) .tab-background {border-color:#bcbcbc!important}
+ #nav-bar #PanelUI-menu-button:hover .toolbarbutton-icon {background-color:#990000!important}
+}
+
+}

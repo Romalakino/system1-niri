@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=SYSTEM-1
+Description=Day and night skies for Niri
+Author=Romalakino
+License=MIT
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=system1
+Theme-API=2.0
+QtVersion=6

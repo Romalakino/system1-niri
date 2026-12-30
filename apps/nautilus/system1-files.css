@@ -1,0 +1,102 @@
+/* SYSTEM-1 | GNOME Files */
+.nautilus-window {
+  --window-bg-color: #000;
+  --window-fg-color: #fff;
+  --view-bg-color: #000;
+  --view-fg-color: #fff;
+  --headerbar-bg-color: #090909;
+  --headerbar-backdrop-color: #090909;
+  --headerbar-fg-color: #fff;
+  --sidebar-bg-color: #0c0c0c;
+  --sidebar-backdrop-color: #0c0c0c;
+  --sidebar-fg-color: #fff;
+  --popover-bg-color: #0c0c0c;
+  --popover-fg-color: #fff;
+  --card-bg-color: #151515;
+  --card-fg-color: #fff;
+  --accent-bg-color: #ce0000;
+  --accent-color: #ff2020;
+  --accent-fg-color: #fff;
+  --s1-line: #454545;
+  --s1-hover: #242424;
+  --s1-active: #390000;
+  --s1-red: #ff0000;
+  --window-radius: 0px;
+  font-family: "Departure Mono", monospace;
+  font-size: 13px;
+  color: var(--window-fg-color);
+  background: var(--window-bg-color);
+}
+@media (prefers-color-scheme: light) {
+  .nautilus-window {
+    --window-bg-color: #e6e6e6;
+    --window-fg-color: #000;
+    --view-bg-color: #e6e6e6;
+    --view-fg-color: #000;
+    --headerbar-bg-color: #e1e1e1;
+    --headerbar-backdrop-color: #e1e1e1;
+    --headerbar-fg-color: #000;
+    --sidebar-bg-color: #dadada;
+    --sidebar-backdrop-color: #dadada;
+    --sidebar-fg-color: #000;
+    --popover-bg-color: #e6e6e6;
+    --popover-fg-color: #000;
+    --card-bg-color: #d5d5d5;
+    --card-fg-color: #000;
+    --accent-color: #b90000;
+    --s1-line: #989898;
+    --s1-hover: #d0d0d0;
+    --s1-active: #d5d5d5;
+    --s1-red: #c00000;
+  }
+}
+.nautilus-window, .nautilus-window contents, .nautilus-window decoration,
+.nautilus-window button, .nautilus-window entry, .nautilus-window row,
+.nautilus-window child, .nautilus-window tab, .nautilus-window modelbutton,
+.nautilus-window .floating-bar, .nautilus-window .nautilus-pathbar,
+.nautilus-window rubberband, .nautilus-window scrollbar slider,
+.nautilus-window .nautilus-view-cell, .nautilus-window .nautilus-image,
+.nautilus-window .linked, .nautilus-window .card, .nautilus-window .view {
+  border-radius: 0;
+}
+.nautilus-window headerbar {
+  background: var(--headerbar-bg-color);
+  color: var(--headerbar-fg-color);
+  box-shadow: inset 0 -1px var(--s1-line);
+}
+.nautilus-window headerbar button {background: transparent; box-shadow: none;}
+.nautilus-window .nautilus-pathbar, .nautilus-window entry {
+  background: var(--view-bg-color);
+  box-shadow: inset 0 0 0 1px var(--s1-line);
+}
+.nautilus-window .current-dir image, .nautilus-window headerbar .title,
+.nautilus-window button.close image {color: var(--accent-color);}
+.nautilus-window placessidebar {background: var(--sidebar-bg-color);}
+.nautilus-window placessidebar row {margin: 1px 6px;}
+.nautilus-window placessidebar row:hover, .nautilus-window headerbar button:hover,
+.nautilus-window modelbutton:hover, .nautilus-window tab:hover,
+.nautilus-window gridview > child:hover, .nautilus-window columnview listview > row:hover {
+  background: var(--s1-hover);
+  box-shadow: inset 0 0 0 1px var(--s1-line);
+}
+.nautilus-window placessidebar row:selected, .nautilus-window tab:selected,
+.nautilus-window columnview listview > row:selected, .nautilus-window headerbar button:checked {
+  background: var(--s1-active);
+  box-shadow: inset 3px 0 var(--s1-red);
+  color: var(--view-fg-color);
+}
+.nautilus-window placessidebar row:selected image {color: var(--s1-red);}
+.nautilus-window gridview > child:selected, .nautilus-window entry:focus-within {
+  background: var(--s1-active);
+  box-shadow: inset 0 0 0 1px var(--s1-red);
+  color: var(--view-fg-color);
+}
+.nautilus-window button.close:hover, .nautilus-window selection {background: #ce0000; color: white;}
+.nautilus-window button.close:hover image {color: white;}
+.nautilus-window popover > contents, .nautilus-window .floating-bar {
+  background: var(--popover-bg-color);
+  color: var(--popover-fg-color);
+  border: 1px solid var(--s1-line);
+}
+.nautilus-window scrollbar slider {background: var(--s1-line);}
+.nautilus-window scrollbar slider:hover {background: var(--s1-red);}

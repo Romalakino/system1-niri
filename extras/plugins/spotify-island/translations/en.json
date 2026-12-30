@@ -1,0 +1,128 @@
+{
+  "island": {
+    "idle": "Nothing playing",
+    "prev": "Previous track",
+    "next": "Next track",
+    "play_pause": "Play / pause"
+  },
+  "desktop": {
+    "idle": "Spotify is not playing",
+    "no_lyrics": "No lyrics found"
+  },
+  "settings": {
+    "lyrics_provider": {
+      "label": "Lyrics source",
+      "description": "Where synced lyrics come from.",
+      "lrclib": "LRCLIB",
+      "off": "Off"
+    },
+    "show_island_on_start": {
+      "label": "Show island on start",
+      "description": "The Dynamic Island appears automatically while music plays."
+    },
+    "hide_when_paused": {
+      "label": "Hide when paused",
+      "description": "Hide the island while the player is paused."
+    },
+    "island_margin_top": {
+      "label": "Top margin",
+      "description": "How close the island sits to the bar: 6 is flush, larger moves it down."
+    },
+    "island_width": {
+      "label": "Island width",
+      "description": "Pill width in the collapsed state."
+    },
+    "island_expanded_width": {
+      "label": "Expanded width",
+      "description": "Width while hovered or pinned open."
+    },
+    "background_opacity": {
+      "label": "Background opacity",
+      "description": "How much the island background covers the wallpaper, in percent."
+    },
+    "accent_color": {
+      "label": "Accent color",
+      "description": "Noctalia palette role for text and progress; follows wallpaper and scheme changes."
+    },
+    "lyric_font_size": {
+      "label": "Lyric font size",
+      "description": "Size of the main lyric line in the collapsed island."
+    },
+    "show_next_line": {
+      "label": "Show next line",
+      "description": "Second line under the current one, so you can see what comes next."
+    },
+    "show_controls": {
+      "label": "Playback controls",
+      "description": "Prev/next/play buttons and ±N second seek in the expanded island."
+    },
+    "seek_step": {
+      "label": "Seek step",
+      "description": "Seconds added by the −/+ buttons."
+    },
+    "island_always_expanded": {
+      "label": "Always expanded",
+      "description": "Diagnostic: keep the island open to check the expanded layout without hovering."
+    },
+    "show_progress": {
+      "label": "Progress bar",
+      "description": "Show playback progress."
+    },
+    "glow": {
+      "label": "Glow",
+      "description": "Soft pulsing halo around the island while music plays."
+    },
+    "ambient_tint": {
+      "label": "Artwork tint",
+      "description": "Blend the artwork's dominant color into the border, progress and halo."
+    },
+    "visualizer": {
+      "label": "Wave progress",
+      "description": "Material 3 wavy progress bar; when off, a thin line."
+    },
+    "expand_ms": {
+      "label": "Expansion duration",
+      "description": "How long the expand animation takes, ms."
+    },
+    "collapse_delay_ms": {
+      "label": "Collapse delay",
+      "description": "Pause after the pointer leaves before collapsing, ms."
+    },
+    "line_anim_ms": {
+      "label": "Line transition",
+      "description": "Duration of the lyric line transition, ms."
+    },
+    "corner_radius": {
+      "label": "Pill corner radius",
+      "description": "Corner radius in the collapsed state. Smaller gives the text more room."
+    },
+    "expanded_corner_radius": {
+      "label": "Expanded corner radius",
+      "description": "Corner radius in the expanded state."
+    },
+    "desktop_lines": {
+      "label": "Desktop lines",
+      "description": "How many lyric lines the desktop widget shows."
+    },
+    "desktop_font_size": {
+      "label": "Widget font size",
+      "description": "Base font size of the desktop lyrics."
+    },
+    "art_size": {
+      "label": "Artwork size",
+      "description": "Artwork size in the desktop widget."
+    },
+    "tile_show_lyrics": {
+      "label": "Lyrics in the bar",
+      "description": "Show the current lyric line instead of the track title in the bar tile."
+    },
+    "proxy_url": {
+      "label": "Artwork proxy",
+      "description": "HTTP proxy used to download artwork (e.g. http://127.0.0.1:11085). Empty — use the environment."
+    },
+    "poll_ms": {
+      "label": "Refresh interval",
+      "description": "How often the playback position is recalculated, ms."
+    }
+  }
+}

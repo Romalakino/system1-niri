@@ -1,0 +1,187 @@
+/* SYSTEM-1 | Departure Mono */
+:root, body, .encore-dark-theme, .encore-bright-accent-set, .encore-inverted-light-set, .encore-base-set {
+ --background-base:#000!important;
+ --background-highlight:#1c1c1c!important;
+ --background-press:#320000!important;
+ --background-elevated-base:#111!important;
+ --background-elevated-highlight:#262626!important;
+ --background-elevated-press:#330000!important;
+ --text-base:#fff!important;
+ --text-subdued:#bdbdbd!important;
+ --text-bright-accent:#f00!important;
+ --text-positive:#f00!important;
+ --essential-bright-accent:#f00!important;
+ --essential-positive:#f00!important;
+ --essential-base:#fff!important;
+ --essential-subdued:#aaa!important;
+ --decorative-base:#595959!important;
+ --decorative-subdued:#303030!important;
+ --encore-body-font-stack:"Departure Mono",monospace!important;
+ --encore-title-font-stack:var(--encore-body-font-stack)!important;
+ --encore-variable-font-stack:var(--encore-body-font-stack)!important;
+}
+body, button, input, textarea, [data-encore-id], :is(h1,h2,h3,h4,p,span,a,div):not([class*="icon"]) {
+ font-family:"Departure Mono",monospace!important;
+ letter-spacing:normal!important;
+}
+*, *::before, *::after {border-radius:0!important; text-shadow:none!important;}
+::selection {color:white;background:#c00}
+body, #main, .Root, .Root__globalNav, .Root__main-view, .main-view-container, .main-view-container__scroll-node-child,
+.main-home-homeHeader, .main-entityHeader-backgroundColor, .main-actionBarBackground-background {
+ background:#000!important;
+}
+.Root__nav-bar,.Root__right-sidebar,.Root__main-view,.Root__now-playing-bar {
+ box-shadow:inset 0 0 0 1px #353535!important;
+}
+.Root__now-playing-bar {border-top:1px solid red!important;background:#050505!important}
+.main-nowPlayingBar-nowPlayingBar {background:#050505!important}
+.main-yourLibraryX-library, .main-yourLibraryX-entryPoints, .main-buddyFeed-buddyFeed, .main-nowPlayingView-nowPlayingWidget {background:#090909!important}
+.main-home-homeHeader,.main-entityHeader-backgroundColor,.main-actionBarBackground-background,
+[class*="backgroundGradient"],[class*="BackgroundFade"] {background-image:none!important;opacity:0!important}
+[data-testid="tracklist-row"]:hover,[data-encore-id="listRow"]:hover,[data-encore-id="card"]:hover {background:#191919!important;box-shadow:inset 2px 0 red!important}
+[data-testid="tracklist-row"][aria-selected="true"], [aria-current="page"],[data-encore-id="listRow"][aria-selected="true"] {background:#300000!important;box-shadow:inset 3px 0 red!important}
+[data-testid="control-button-playpause"], [data-testid="play-button"] > span, .encore-bright-accent-set {
+ background:#df0000!important;color:#fff!important;--background-base:#df0000!important;--text-base:#fff!important;--essential-base:#fff!important;
+}
+[data-testid="control-button-playpause"]:hover {background:white!important;color:black!important}
+[data-testid="control-button-playpause"] svg {fill:currentColor!important}
+[data-testid="add-button"][aria-checked=true],button[aria-pressed=true]:not([data-encore-id="chip"]),.main-trackList-active .main-trackList-trackListRowTitle {color:red!important}
+[data-encore-id="chip"] > span {background:#111!important;color:white!important;box-shadow:inset 0 0 0 1px #454545!important}
+[data-encore-id="chip"][aria-checked=true] > span,[data-encore-id="chip"][aria-selected=true] > span {background:#c00!important}
+[data-testid="progress-bar"], .progress-bar {--fg-color:#f00!important;--bg-color:#333!important}
+.progress-bar__fg,.progress-bar__fg_wrapper .progress-bar__fg {background:#f00!important}
+input[type="search"],[data-testid="search-input"] {background:#0b0b0b!important;border:1px solid #444!important;color:white!important}
+input:focus-visible,button:focus-visible {outline:1px solid red!important}
+.main-contextMenu-menu,.main-contextMenu-subMenu {background:#080808!important;border:1px solid #666!important}
+.main-contextMenu-menuItemButton:hover {background:#300000!important}
+/* Library, shortcuts and navigation */
+.Root__main-view, .Root__nav-bar, .Root__right-sidebar {
+ --background-tinted-base:#101010!important;
+ --background-tinted-highlight:#242424!important;
+ --background-tinted-press:#390000!important;
+}
+.view-homeShortcutsGrid-shortcut {background:#121212!important;box-shadow:inset 0 0 0 1px #343434!important}
+.view-homeShortcutsGrid-shortcut:hover {background:#300000!important;box-shadow:inset 0 0 0 1px red!important}
+.Root__main-view h2 {border-left:3px solid red;padding-inline-start:9px}
+.Root__main-view h2,.Root__right-sidebar h2 {font-size:clamp(16px,1.3vw,22px)!important}
+.main-home-homeHeader, .main-entityHeader-overlay, .main-entityHeader-backgroundColor {background:none!important}
+.main-yourLibraryX-library .main-yourLibraryX-header {border-bottom:1px solid #444}
+[data-testid="playback-progressbar"] [class*="fill"],[data-testid="progress-bar"] [class*="fill"] {background-color:red!important}
+[data-testid="user-widget-avatar"] {background:#300000!important;color:#fff!important}
+[data-testid="topbar"] button:hover, .Root__now-playing-bar button:hover {color:#f00!important}
+.Root__now-playing-bar [data-testid="control-button-playpause"] {background:#df0000!important;color:#fff!important}
+.Root__now-playing-bar [data-testid="control-button-playpause"]:hover {background:#fff!important;color:#000!important}
+
+/* SYSTEM-1 daylight. The original palette remains the dark default. */
+@media (prefers-color-scheme: light) {
+:root {
+ color-scheme:light;
+ --spice-text:#151515!important; --spice-rgb-text:21,21,21!important;
+ --spice-subtext:#494949!important; --spice-rgb-subtext:73,73,73!important;
+ --spice-main:#e6e6e6!important; --spice-rgb-main:230,230,230!important;
+ --spice-main-elevated:#dedede!important; --spice-rgb-main-elevated:222,222,222!important;
+ --spice-highlight:#d6d6d6!important; --spice-rgb-highlight:214,214,214!important;
+ --spice-highlight-elevated:#cccccc!important; --spice-rgb-highlight-elevated:204,204,204!important;
+ --spice-sidebar:#dbdbdb!important; --spice-rgb-sidebar:219,219,219!important;
+ --spice-player:#e1e1e1!important; --spice-rgb-player:225,225,225!important;
+ --spice-card:#d8d8d8!important; --spice-rgb-card:216,216,216!important;
+ --spice-shadow:#000000!important; --spice-rgb-shadow:0,0,0!important;
+ --spice-selected-row:#151515!important; --spice-rgb-selected-row:21,21,21!important;
+ --spice-button:#bc0010!important; --spice-rgb-button:188,0,16!important;
+ --spice-button-active:#96000a!important; --spice-rgb-button-active:150,0,10!important;
+ --spice-button-disabled:#767676!important; --spice-rgb-button-disabled:118,118,118!important;
+ --spice-tab-active:#ffe1e1!important; --spice-rgb-tab-active:255,225,225!important;
+ --spice-notification:#b80010!important; --spice-rgb-notification:184,0,16!important;
+ --spice-notification-error:#97000a!important; --spice-rgb-notification-error:151,0,10!important;
+ --spice-misc:#545454!important; --spice-rgb-misc:84,84,84!important;
+ --spice-positive:#b6000c!important; --spice-rgb-positive:182,0,12!important;
+ --spice-play-button:#bc0010!important; --spice-rgb-play-button:188,0,16!important;
+ --spice-play-button-hover:#96000a!important; --spice-rgb-play-button-hover:150,0,10!important;
+}
+/* SYSTEM-1 | Departure Mono */
+:root, body, .encore-dark-theme, .encore-bright-accent-set, .encore-inverted-light-set, .encore-base-set {
+ --background-base:#e6e6e6!important;
+ --background-highlight:#d7d7d7!important;
+ --background-press:#ffdcdc!important;
+ --background-elevated-base:#dedede!important;
+ --background-elevated-highlight:#d3d3d3!important;
+ --background-elevated-press:#ffe0e0!important;
+ --text-base:#151515!important;
+ --text-subdued:#484848!important;
+ --text-bright-accent:#b9000f!important;
+ --text-positive:#b9000f!important;
+ --essential-bright-accent:#b9000f!important;
+ --essential-positive:#b9000f!important;
+ --essential-base:#151515!important;
+ --essential-subdued:#505050!important;
+ --decorative-base:#858585!important;
+ --decorative-subdued:#c4c4c4!important;
+ --encore-body-font-stack:"Departure Mono",monospace!important;
+ --encore-title-font-stack:var(--encore-body-font-stack)!important;
+ --encore-variable-font-stack:var(--encore-body-font-stack)!important;
+}
+body, button, input, textarea, [data-encore-id], :is(h1,h2,h3,h4,p,span,a,div):not([class*="icon"]) {
+ font-family:"Departure Mono",monospace!important;
+ letter-spacing:normal!important;
+}
+*, *::before, *::after {border-radius:0!important; text-shadow:none!important;}
+body, #main, .Root, .Root__globalNav, .Root__main-view, .main-view-container, .main-view-container__scroll-node-child,
+.main-home-homeHeader, .main-entityHeader-backgroundColor, .main-actionBarBackground-background {
+ background:#e6e6e6!important;
+}
+.Root__nav-bar,.Root__right-sidebar,.Root__main-view,.Root__now-playing-bar {
+ box-shadow:inset 0 0 0 1px #bababa!important;
+}
+.Root__now-playing-bar {border-top:1px solid #bc0010!important;background:#e1e1e1!important}
+.main-nowPlayingBar-nowPlayingBar {background:#e1e1e1!important}
+.main-yourLibraryX-library, .main-yourLibraryX-entryPoints, .main-buddyFeed-buddyFeed, .main-nowPlayingView-nowPlayingWidget {background:#dbdbdb!important}
+.main-home-homeHeader,.main-entityHeader-backgroundColor,.main-actionBarBackground-background,
+[class*="backgroundGradient"],[class*="BackgroundFade"] {background-image:none!important;opacity:0!important}
+[data-testid="tracklist-row"]:hover,[data-encore-id="listRow"]:hover,[data-encore-id="card"]:hover {background:#dadada!important;box-shadow:inset 2px 0 #bc0010!important}
+[data-testid="tracklist-row"][aria-selected="true"], [aria-current="page"],[data-encore-id="listRow"][aria-selected="true"] {background:#ffe4e4!important;box-shadow:inset 3px 0 #bc0010!important}
+[data-testid="control-button-playpause"], [data-testid="play-button"] > span, .encore-bright-accent-set {
+ background:#bc0010!important;color:#fff!important;--background-base:#bc0010!important;--text-base:#fff!important;--essential-base:#fff!important;
+}
+[data-testid="control-button-playpause"]:hover {background:#151515!important;color:#fff!important}
+[data-testid="control-button-playpause"] svg {fill:currentColor!important}
+[data-testid="add-button"][aria-checked=true],button[aria-pressed=true]:not([data-encore-id="chip"]),.main-trackList-active .main-trackList-trackListRowTitle {color:#bc0010!important}
+[data-encore-id="chip"] > span {background:#dedede!important;color:#151515!important;box-shadow:inset 0 0 0 1px #999999!important}
+[data-encore-id="chip"][aria-checked=true] > span,[data-encore-id="chip"][aria-selected=true] > span {background:#b6000a!important}
+[data-testid="progress-bar"], .progress-bar {--fg-color:#b9000f!important;--bg-color:#bbbbbb!important}
+.progress-bar__fg,.progress-bar__fg_wrapper .progress-bar__fg {background:#b9000f!important}
+input[type="search"],[data-testid="search-input"] {background:#e6e6e6!important;border:1px solid #808080!important;color:#151515!important}
+input:focus-visible,button:focus-visible {outline:1px solid #bc0010!important}
+.main-contextMenu-menu,.main-contextMenu-subMenu {background:#e6e6e6!important;border:1px solid #888888!important}
+.main-contextMenu-menuItemButton:hover {background:#ffe4e4!important}
+/* Library, shortcuts and navigation */
+.Root__main-view, .Root__nav-bar, .Root__right-sidebar {
+ --background-tinted-base:#d7d7d7!important;
+ --background-tinted-highlight:#d5d5d5!important;
+ --background-tinted-press:#ffdcdc!important;
+}
+.view-homeShortcutsGrid-shortcut {background:#d8d8d8!important;box-shadow:inset 0 0 0 1px #bdbdbd!important}
+.view-homeShortcutsGrid-shortcut:hover {background:#ffe4e4!important;box-shadow:inset 0 0 0 1px #bc0010!important}
+.Root__main-view h2 {border-left:3px solid #bc0010;padding-inline-start:9px}
+.Root__main-view h2,.Root__right-sidebar h2 {font-size:clamp(16px,1.3vw,22px)!important}
+.main-home-homeHeader, .main-entityHeader-overlay, .main-entityHeader-backgroundColor {background:none!important}
+.main-yourLibraryX-library .main-yourLibraryX-header {border-bottom:1px solid #808080}
+[data-testid="playback-progressbar"] [class*="fill"],[data-testid="progress-bar"] [class*="fill"] {background-color:#bc0010!important}
+[data-testid="user-widget-avatar"] {background:#ad0010!important;color:#fff!important}
+[data-testid="topbar"] button:hover, .Root__now-playing-bar button:hover {color:#b9000f!important}
+.Root__now-playing-bar [data-testid="control-button-playpause"] {background:#bc0010!important;color:#fff!important}
+.Root__now-playing-bar [data-testid="control-button-playpause"]:hover {background:#151515!important;color:#ffffff!important}
+
+[data-encore-id="chip"]:is([aria-checked=true],[aria-selected=true],[aria-pressed=true]) > span {
+ background:#b6000a!important;color:white!important;--text-base:white!important;
+}
+[data-testid="control-button-playpause"]:hover {color:white!important;background:#151515!important}
+[data-testid="search-input"]::placeholder {color:#505050!important;opacity:1}
+}
+
+/* Spotify home: remove the 256px backdrop behind quick picks. */
+.Root__main-view :is(.h1AjDPMDbQn9UTUl6owY,.FBhDTxAzWggCUgjJluMU) {
+ background:none!important; transition:none!important;
+}
+.Root__now-playing-bar [data-testid="control-button-playpause"] > span {
+ background:transparent!important;color:inherit!important;
+}

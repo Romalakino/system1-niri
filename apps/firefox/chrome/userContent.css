@@ -1,0 +1,182 @@
+/* Only Firefox's own start pages. */
+@-moz-document url("about:newtab"), url("about:home") {
+ :root,body {
+  --newtab-background-color:#000!important;
+  --newtab-background-color-secondary:#121212!important;
+  --newtab-text-primary-color:#fff!important;
+  --newtab-text-secondary-color:#bdbdbd!important;
+  --newtab-primary-action-background:#d00000!important;
+  --newtab-element-hover-color:#262626!important;
+  --newtab-focus-outline:#f00!important;
+  font-family:"Departure Mono", monospace!important;
+  color:#fff!important;
+  background-color:#000!important;
+ }
+ body {background: #000 url("night.png") center center / cover no-repeat fixed!important; image-rendering:pixelated}
+ .outer-wrapper, .body-wrapper, .non-collapsible-section {background:transparent!important}
+ .logo-and-wordmark {gap:14px!important;align-items:center!important}
+ .logo-and-wordmark .logo {background:#f00!important;width:22px!important;height:22px!important;margin:0!important}
+ .logo-and-wordmark .wordmark {display:none!important}
+ .logo-and-wordmark::after {content:"SYSTEM-1";font:32px "Departure Mono",monospace;color:#fff;letter-spacing:2px}
+ button,input,.tile,.top-site-outer,.top-site-button,.search-handoff-button,.search-wrapper,.card-outer,.context-menu,.top-site-icon {border-radius:0!important;font-family:"Departure Mono",monospace!important}
+ .search-wrapper :is(.search-handoff-button,input) {background-color:#080808!important;border:1px solid #777!important;box-shadow:none!important;color:#fff!important}
+ .search-wrapper :is(.search-handoff-button:hover,input:focus),.search-wrapper.fake-focus .search-handoff-button {border-color:#f00!important}
+ .top-site-outer .tile {background-color:#101010!important;box-shadow:0 0 0 1px #505050!important}
+ .top-site-outer:hover .tile {box-shadow:0 0 0 1px red!important}
+ .top-site-outer .title {color:#fff!important;text-shadow:0 1px 2px black}
+}
+@-moz-document url("about:newtab"), url("about:home") {
+ :root, body, .nova-enabled, moz-widget, .personalize-button {
+  --border-radius-small:0px!important;
+  --border-radius-medium:0px!important;
+  --border-radius-large:0px!important;
+  --border-radius-xlarge:0px!important;
+  --button-border-radius:0px!important;
+  --card-border-radius:0px!important;
+  --card-background-color:#080808!important;
+  --newtab-background-card:#080808!important;
+  --newtab-card-background-color:#080808!important;
+  --newtab-card-border-radius:0px!important;
+  --color-accent-primary:#ce0000!important;
+  --color-accent-primary-hover:#ed0000!important;
+  --color-accent-primary-active:#990000!important;
+  --button-background-color-primary:#c00!important;
+  --button-text-color-primary:#fff!important;
+  --button-background-color:#181818!important;
+  --button-text-color:white!important;
+  --link-color:#ff2020!important;
+  --focus-outline-color:red!important;
+  --content-search-handoff-ui-background-color:#090909!important;
+  --content-search-handoff-ui-caret-color:#f00!important;
+ }
+ .logo-and-wordmark::before {content:"";display:inline-block;width:19px;height:19px;background:#f00}
+ .logo-and-wordmark .logo {display:none!important}
+ .logo-and-wordmark::after {font-size:26px!important}
+ .widget-wrapper > moz-widget,.widget-wrapper,.personalize-button,.widgets-row-toggle {border-radius:0!important}
+ .widget-wrapper > moz-widget {outline:1px solid #444!important}
+ .personalize-button,.widgets-row-toggle {background:#0b0b0b!important;border:1px solid #555!important;color:white!important}
+ .personalize-button:hover,.widgets-row-toggle:hover {background:#c00!important}
+ .search-handoff-button {box-shadow:inset 0 0 0 1px #555!important}
+}
+
+@-moz-document url("about:newtab"), url("about:home") {
+ .wallpaper-attribution {display:none!important}
+ .search-wrapper content-search-handoff-ui {
+   --content-search-handoff-ui-engine-icon:none!important;
+   --content-search-handoff-ui-border-radius:0px!important;
+   --content-search-handoff-ui-unfocused-border-color:#666!important;
+   --content-search-handoff-ui-fakefocus-border-color:#f00!important;
+ }
+ .search-wrapper .search-handoff-button {background-image:none!important;background-size:22px!important}
+}
+
+@-moz-document url("about:newtab"), url("about:home") {
+ .search-wrapper .search-inner-wrapper {position:relative!important}
+ .search-wrapper .search-inner-wrapper:has(content-search-handoff-ui)::before {
+  content:""; position:absolute; z-index:2; pointer-events:none; left:18px; top:calc(50% - 9px);
+  width:2px; height:2px; box-shadow:4px 0px #fff,6px 0px #fff,8px 0px #fff,2px 2px #fff,10px 2px #fff,0px 4px #fff,12px 4px #fff,0px 6px #fff,12px 6px #fff,0px 8px #fff,12px 8px #fff,2px 10px #fff,10px 10px #fff,4px 12px #fff,6px 12px #fff,8px 12px #fff,12px 12px #f00,14px 14px #f00,16px 16px #f00;
+ }
+}
+@-moz-document url("about:newtab"), url("about:home") {
+ :root, body, #root, #root .outer-wrapper, .activity-stream, .wallpaper, .wallpaper-background {
+   --newtab-background-color:transparent!important;
+   background:transparent!important;
+ }
+}
+
+/* SYSTEM-1 daylight */
+@media (prefers-color-scheme: light) {
+/* Only Firefox's own start pages. */
+@-moz-document url("about:newtab"), url("about:home") {
+ :root,body {
+  --newtab-background-color:#e6e6e6!important;
+  --newtab-background-color-secondary:#d4d4d4!important;
+  --newtab-text-primary-color:#131313!important;
+  --newtab-text-secondary-color:#424242!important;
+  --newtab-primary-action-background:#bd0010!important;
+  --newtab-element-hover-color:#d9d9d9!important;
+  --newtab-focus-outline:#bd0010!important;
+  font-family:"Departure Mono", monospace!important;
+  color:#131313!important;
+  background-color:#e6e6e6!important;
+ }
+ body {background: #e6e6e6 url("night.png") center center / cover no-repeat fixed!important; image-rendering:pixelated}
+ .outer-wrapper, .body-wrapper, .non-collapsible-section {background:transparent!important}
+ .logo-and-wordmark {gap:14px!important;align-items:center!important}
+ .logo-and-wordmark .logo {background:#bd0010!important;width:22px!important;height:22px!important;margin:0!important}
+ .logo-and-wordmark .wordmark {display:none!important}
+ .logo-and-wordmark::after {content:"SYSTEM-1";font:32px "Departure Mono",monospace;color:#131313;letter-spacing:2px}
+ button,input,.tile,.top-site-outer,.top-site-button,.search-handoff-button,.search-wrapper,.card-outer,.context-menu,.top-site-icon {border-radius:0!important;font-family:"Departure Mono",monospace!important}
+ .search-wrapper :is(.search-handoff-button,input) {background-color:#dedede!important;border:1px solid #858585!important;box-shadow:none!important;color:#131313!important}
+ .search-wrapper :is(.search-handoff-button:hover,input:focus),.search-wrapper.fake-focus .search-handoff-button {border-color:#bd0010!important}
+ .top-site-outer .tile {background-color:#d6d6d6!important;box-shadow:0 0 0 1px #858585!important}
+ .top-site-outer:hover .tile {box-shadow:0 0 0 1px red!important}
+ .top-site-outer .title {color:#131313!important;text-shadow:none}
+}
+@-moz-document url("about:newtab"), url("about:home") {
+ :root, body, .nova-enabled, moz-widget, .personalize-button {
+  --border-radius-small:0px!important;
+  --border-radius-medium:0px!important;
+  --border-radius-large:0px!important;
+  --border-radius-xlarge:0px!important;
+  --button-border-radius:0px!important;
+  --card-border-radius:0px!important;
+  --card-background-color:#dedede!important;
+  --newtab-background-card:#dedede!important;
+  --newtab-card-background-color:#dedede!important;
+  --newtab-card-border-radius:0px!important;
+  --color-accent-primary:#bd0010!important;
+  --color-accent-primary-hover:#bd0010!important;
+  --color-accent-primary-active:#bd0010!important;
+  --button-background-color-primary:#bd0010!important;
+  --button-text-color-primary:#131313!important;
+  --button-background-color:#d7d7d7!important;
+  --button-text-color:#131313!important;
+  --link-color:#bd0010!important;
+  --focus-outline-color:red!important;
+  --content-search-handoff-ui-background-color:#dddddd!important;
+  --content-search-handoff-ui-caret-color:#bd0010!important;
+ }
+ .logo-and-wordmark::before {content:"";display:inline-block;width:19px;height:19px;background:#bd0010}
+ .logo-and-wordmark .logo {display:none!important}
+ .logo-and-wordmark::after {font-size:26px!important}
+ .widget-wrapper > moz-widget,.widget-wrapper,.personalize-button,.widgets-row-toggle {border-radius:0!important}
+ .widget-wrapper > moz-widget {outline:1px solid #858585!important}
+ .personalize-button,.widgets-row-toggle {background:#dbdbdb!important;border:1px solid #858585!important;color:#131313!important}
+ .personalize-button:hover,.widgets-row-toggle:hover {background:#bd0010!important}
+ .search-handoff-button {box-shadow:inset 0 0 0 1px #858585!important}
+}
+
+@-moz-document url("about:newtab"), url("about:home") {
+ .wallpaper-attribution {display:none!important}
+ .search-wrapper content-search-handoff-ui {
+   --content-search-handoff-ui-engine-icon:none!important;
+   --content-search-handoff-ui-border-radius:0px!important;
+   --content-search-handoff-ui-unfocused-border-color:#858585!important;
+   --content-search-handoff-ui-fakefocus-border-color:#bd0010!important;
+ }
+ .search-wrapper .search-handoff-button {background-image:none!important;background-size:22px!important}
+}
+
+@-moz-document url("about:newtab"), url("about:home") {
+ .search-wrapper .search-inner-wrapper {position:relative!important}
+ .search-wrapper .search-inner-wrapper:has(content-search-handoff-ui)::before {
+  content:""; position:absolute; z-index:2; pointer-events:none; left:18px; top:calc(50% - 9px);
+  width:2px; height:2px; box-shadow:4px 0px #131313,6px 0px #131313,8px 0px #131313,2px 2px #131313,10px 2px #131313,0px 4px #131313,12px 4px #131313,0px 6px #131313,12px 6px #131313,0px 8px #131313,12px 8px #131313,2px 10px #131313,10px 10px #131313,4px 12px #131313,6px 12px #131313,8px 12px #131313,12px 12px #bd0010,14px 14px #bd0010,16px 16px #bd0010;
+ }
+}
+@-moz-document url("about:newtab"), url("about:home") {
+ :root, body, #root, #root .outer-wrapper, .activity-stream, .wallpaper, .wallpaper-background {
+   --newtab-background-color:transparent!important;
+   background:transparent!important;
+ }
+}
+
+@-moz-document url("about:newtab"), url("about:home") {
+ :root,body,.nova-enabled {color-scheme:light!important;--button-text-color-primary:white!important;--content-search-handoff-ui-background-color:#e6e6e6!important}
+ .logo-and-wordmark {background:#e6e6e6;padding:6px 12px}
+ .logo-and-wordmark::after {color:#111!important}
+ .personalize-button:hover,.widgets-row-toggle:hover {color:white!important}
+}
+
+}

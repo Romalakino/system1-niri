@@ -1,0 +1,11 @@
+/build/
+/src/*-client-protocol.h
+/src/*-protocol.c
+/src/system1-bg
+/extras/idle/idle-events
+/extras/idle/idle.[ch]
+__pycache__/
+*.log
+*.bak
+*.env
+/system1/location

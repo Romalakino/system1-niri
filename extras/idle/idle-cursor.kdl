@@ -1,0 +1,5 @@
+// Loaded only while the bar is hidden on an idle, empty workspace.
+include "~/.config/niri/config.kdl"
+cursor {
+    hide-after-inactive-ms 250
+}

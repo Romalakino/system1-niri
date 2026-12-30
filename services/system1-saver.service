@@ -1,0 +1,8 @@
+[Unit]
+Description=SYSTEM-1 idle animation
+PartOf=graphical-session.target
+ConditionPathExists=%h/.config/noctalia/system1.toml
+[Service]
+ExecStart=%h/.config/system1/bin/system1-bg --saver
+NoNewPrivileges=yes
+TimeoutStopSec=2

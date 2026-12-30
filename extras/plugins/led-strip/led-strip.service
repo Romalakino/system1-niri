@@ -1,0 +1,11 @@
+[Unit]
+Description=SYSTEM-1 BLE lighting (optional)
+After=graphical-session.target
+PartOf=graphical-session.target
+[Service]
+EnvironmentFile=%h/.config/system1/led.env
+ExecStart=%h/dev/noctalia-plugins/led-strip/ledctl daemon
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=graphical-session.target

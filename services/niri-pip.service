@@ -1,0 +1,15 @@
+[Unit]
+Description=Follow Firefox Picture-in-Picture across Niri workspaces
+PartOf=graphical-session.target
+After=niri.service
+ConditionEnvironment=NIRI_SOCKET
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.local/lib/niri-pip/follow.py
+Restart=always
+RestartSec=1
+KillMode=mixed
+TimeoutStopSec=3
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,1046 @@
+#!/usr/bin/python
+
+import array
+import colorsys
+import fcntl
+import json
+import math
+import os
+import re
+import select
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import dbus
+
+
+ADDRESS = os.environ.get("SYSTEM1_LED_ADDRESS", "").upper()
+if sys.argv[1:2] == ["daemon"] and not re.fullmatch(r"([0-9A-F]{2}:){5}[0-9A-F]{2}", ADDRESS):
+    sys.exit("Set SYSTEM1_LED_ADDRESS to your BLE address")
+OUTPUT = os.environ.get("SYSTEM1_LED_OUTPUT", "DP-2")
+ADAPTER_PATH = "/org/bluez/hci0"
+CHARACTERISTIC_UUID = "0000fff3-0000-1000-8000-00805f9b34fb"
+WHITE_BALANCE = (1.0, 85 / 255, 55 / 255)
+MODES = {"solid", "ambient", "load", "rainbow", "music"}
+DEFAULT_CONFIG = {
+    "enabled": False,
+    "mode": "ambient",
+    "brightness": 100,
+    "color": "#FFFFFF",
+}
+
+XDG_STATE_HOME = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state"))
+STATE_DIR = XDG_STATE_HOME / "led-strip"
+CONFIG_PATH = STATE_DIR / "config.json"
+STATUS_PATH = STATE_DIR / "status.json"
+LOCK_PATH = STATE_DIR / "config.lock"
+DAEMON_LOCK_PATH = STATE_DIR / "daemon.lock"
+SPOTIFY_ART_CACHE = XDG_STATE_HOME / "noctalia/plugins/data/vlad-dev/spotify-island/cache"
+STATUS_STALE_SECONDS = 10
+
+BLUEZ = "org.bluez"
+ADAPTER_IFACE = "org.bluez.Adapter1"
+DEVICE_IFACE = "org.bluez.Device1"
+GATT_IFACE = "org.bluez.GattCharacteristic1"
+PROPERTIES_IFACE = "org.freedesktop.DBus.Properties"
+
+OPENCODE_RED = (255, 0, 0)
+CODEX_WHITE = (224, 239, 255)
+APP_BLUE = (0, 0, 255)
+DESKTOP_RED = (76, 0, 0)
+BROWSER_APPS = (
+    "firefox", "zen", "librewolf", "chrom", "brave", "vivaldi", "opera",
+    "msedge", "microsoft-edge",
+)
+SOBER_APPS = ("sober", "roblox", "vinegar", "quadra", "pigment")
+
+ON_PACKET = [0x7E, 0x07, 0x04, 0xFF, 0x00, 0x01, 0x02, 0x01, 0xEF]
+OFF_PACKET = [0x7E, 0x07, 0x04, 0x00, 0x00, 0x00, 0x02, 0x01, 0xEF]
+
+
+def atomic_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    temporary.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    os.replace(temporary, path)
+
+
+def normalize_config(data=None):
+    data = data if isinstance(data, dict) else {}
+    config = dict(DEFAULT_CONFIG)
+    config["enabled"] = data.get("enabled", config["enabled"]) is True
+    mode = str(data.get("mode", config["mode"]))
+    config["mode"] = mode if mode in MODES else DEFAULT_CONFIG["mode"]
+    try:
+        config["brightness"] = max(1, min(100, int(data.get("brightness", 100))))
+    except (TypeError, ValueError):
+        config["brightness"] = 100
+    color = str(data.get("color", config["color"])).upper()
+    config["color"] = color if re.fullmatch(r"#[0-9A-F]{6}", color) else "#FFFFFF"
+    return config
+
+
+def read_json(path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def read_config():
+    return normalize_config(read_json(CONFIG_PATH))
+
+
+def update_config(changes=None, *, toggle_enabled=False):
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    with LOCK_PATH.open("a+") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        config = read_config()
+        if toggle_enabled:
+            config["enabled"] = not config["enabled"]
+        if changes:
+            config.update(changes)
+        config = normalize_config(config)
+        atomic_json(CONFIG_PATH, config)
+    return config
+
+
+def parse_color(value):
+    value = value.lstrip("#")
+    return tuple(int(value[index : index + 2], 16) for index in (0, 2, 4))
+
+
+def color_hex(color):
+    return "#{:02X}{:02X}{:02X}".format(*color)
+
+
+def enhanced_cover_color(color):
+    hue, saturation, value = colorsys.rgb_to_hsv(*(channel / 255 for channel in color))
+    saturation = min(0.9, saturation * 1.4)
+    value = max(0.55, min(0.9, value * 1.3))
+    return tuple(round(channel * 255) for channel in colorsys.hsv_to_rgb(hue, saturation, value))
+
+
+def spotify_track_id(value):
+    match = re.search(r"([A-Za-z0-9]{22})\s*$", value or "")
+    return match.group(1) if match else None
+
+
+def calibrated(color):
+    corrected = [channel * gain for channel, gain in zip(color, WHITE_BALANCE)]
+    source_peak = max(color)
+    corrected_peak = max(corrected)
+    if source_peak and corrected_peak:
+        scale = source_peak / corrected_peak
+        corrected = [channel * scale for channel in corrected]
+    return tuple(max(0, min(255, round(channel))) for channel in corrected)
+
+
+def cpu_color(usage):
+    usage = max(0.0, min(100.0, usage)) / 100
+    if usage <= 0.5:
+        return round(usage * 510), 255, 0
+    return 255, round((1 - usage) * 510), 0
+
+
+def brightness_packet(value):
+    return [0x7E, 0x04, 0x01, value, 0x01, 0xFF, 0x02, 0x01, 0xEF]
+
+
+def color_packet(color):
+    return [0x7E, 0x07, 0x05, 0x03, *color, 0x10, 0xEF]
+
+
+class Led:
+    def __init__(self):
+        self.bus = dbus.SystemBus()
+        self.objects = dbus.Interface(
+            self.bus.get_object(BLUEZ, "/"), "org.freedesktop.DBus.ObjectManager"
+        )
+        self.characteristic = None
+        self.device = None
+        self.last_write = 0.0
+
+    def _device_path(self):
+        for path, interfaces in self.objects.GetManagedObjects().items():
+            properties = interfaces.get(DEVICE_IFACE)
+            if properties and str(properties.get("Address", "")).upper() == ADDRESS:
+                return str(path)
+        return None
+
+    def _characteristic(self, device_path):
+        for path, interfaces in self.objects.GetManagedObjects().items():
+            properties = interfaces.get(GATT_IFACE)
+            if (
+                str(path).startswith(device_path + "/")
+                and properties
+                and str(properties.get("UUID", "")).lower() == CHARACTERISTIC_UUID
+            ):
+                return dbus.Interface(self.bus.get_object(BLUEZ, path), GATT_IFACE)
+        return None
+
+    def connect(self, discover_timeout=20, connect_timeout=15, gatt_timeout=10):
+        if self.characteristic is not None:
+            return
+
+        path = self._device_path()
+        if path:
+            obj = self.bus.get_object(BLUEZ, path)
+            props = dbus.Interface(obj, PROPERTIES_IFACE)
+            if bool(props.Get(DEVICE_IFACE, "Connected")):
+                self.device = dbus.Interface(obj, DEVICE_IFACE)
+                self.characteristic = self._characteristic(path)
+                if self.characteristic is not None:
+                    return
+
+        adapter_object = self.bus.get_object(BLUEZ, ADAPTER_PATH)
+        adapter = dbus.Interface(adapter_object, ADAPTER_IFACE)
+        adapter_props = dbus.Interface(adapter_object, PROPERTIES_IFACE)
+        was_discovering = bool(adapter_props.Get(ADAPTER_IFACE, "Discovering"))
+        if not was_discovering:
+            try:
+                adapter.StartDiscovery(timeout=10)
+            except dbus.DBusException as error:
+                if "InProgress" not in error.get_dbus_name():
+                    raise
+
+        last_error = None
+        try:
+            deadline = time.monotonic() + discover_timeout
+            while time.monotonic() < deadline:
+                path = self._device_path()
+                if not path:
+                    time.sleep(0.25)
+                    continue
+                obj = self.bus.get_object(BLUEZ, path)
+                self.device = dbus.Interface(obj, DEVICE_IFACE)
+                props = dbus.Interface(obj, PROPERTIES_IFACE)
+                try:
+                    if not bool(props.Get(DEVICE_IFACE, "Connected")):
+                        self.device.Connect(timeout=connect_timeout)
+                    break
+                except dbus.DBusException as error:
+                    last_error = error
+                    time.sleep(0.5)
+            else:
+                raise RuntimeError(f"лента не найдена: {last_error or 'таймаут'}")
+        finally:
+            if not was_discovering:
+                try:
+                    adapter.StopDiscovery(timeout=5)
+                except dbus.DBusException:
+                    pass
+
+        deadline = time.monotonic() + gatt_timeout
+        while time.monotonic() < deadline:
+            self.characteristic = self._characteristic(path)
+            if self.characteristic is not None:
+                return
+            time.sleep(0.2)
+        raise RuntimeError("BLE-характеристика управления не найдена")
+
+    def is_connected(self):
+        path = self._device_path()
+        if not path:
+            return False
+        try:
+            obj = self.bus.get_object(BLUEZ, path)
+            props = dbus.Interface(obj, PROPERTIES_IFACE)
+            return bool(props.Get(DEVICE_IFACE, "Connected"))
+        except dbus.DBusException:
+            return False
+
+    def write(self, payload):
+        self.connect()
+        delay = 0.105 - (time.monotonic() - self.last_write)
+        if delay > 0:
+            time.sleep(delay)
+        try:
+            self.characteristic.WriteValue(
+                dbus.Array([dbus.Byte(value) for value in payload], signature="y"),
+                dbus.Dictionary({"type": dbus.String("command")}, signature="sv"),
+                timeout=5,
+            )
+            self.last_write = time.monotonic()
+        except dbus.DBusException:
+            self.invalidate()
+            raise
+
+    def invalidate(self):
+        self.characteristic = None
+        self.device = None
+
+    def disconnect(self):
+        if self.device is not None:
+            try:
+                self.device.Disconnect(timeout=5)
+            except dbus.DBusException:
+                pass
+        self.invalidate()
+
+
+class Capture:
+    WIDTH = 32
+    HEIGHT = 18
+
+    def __init__(self):
+        self.recorder = None
+        self.decoder = None
+
+    def start(self):
+        self.stop()
+        self.recorder = subprocess.Popen(
+            [
+                "gpu-screen-recorder", "-w", OUTPUT, "-f", "8", "-s", "320x180",
+                "-c", "mpegts", "-k", "h264", "-fm", "cfr", "-cursor", "no",
+                "-v", "no",
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        )
+        self.decoder = subprocess.Popen(
+            [
+                "ffmpeg", "-loglevel", "error", "-fflags", "nobuffer", "-flags",
+                "low_delay", "-probesize", "32", "-analyzeduration", "0", "-f",
+                "mpegts", "-i", "pipe:0", "-vf",
+                f"scale={self.WIDTH}:{self.HEIGHT}:flags=area", "-f", "rawvideo",
+                "-pix_fmt", "rgb24", "pipe:1",
+            ],
+            stdin=self.recorder.stdout,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        )
+        self.recorder.stdout.close()
+
+    def read(self):
+        if self.decoder is None or self.decoder.poll() is not None:
+            self.start()
+        size = self.WIDTH * self.HEIGHT * 3
+        try:
+            return read_exact(self.decoder.stdout, size, 5.0, "захват экрана")
+        except RuntimeError:
+            self.stop()
+            raise
+
+    def stop(self):
+        for process in (self.decoder, self.recorder):
+            if process and process.poll() is None:
+                process.terminate()
+        for process in (self.decoder, self.recorder):
+            if not process:
+                continue
+            try:
+                process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+        self.recorder = None
+        self.decoder = None
+
+
+def read_exact(stream, size, timeout, label):
+    if stream is None:
+        raise RuntimeError(f"{label} недоступен")
+    data = bytearray()
+    deadline = time.monotonic() + timeout
+    fd = stream.fileno()
+    while len(data) < size:
+        if not RUNNING:
+            raise RuntimeError(f"{label} остановлен")
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise RuntimeError(f"{label} не отдаёт данные")
+        readable, _, _ = select.select([fd], [], [], min(left, 0.25))
+        if not readable:
+            continue
+        chunk = os.read(fd, size - len(data))
+        if not chunk:
+            raise RuntimeError(f"{label} остановился")
+        data.extend(chunk)
+    return data
+
+
+class SpotifyCover:
+    def __init__(self):
+        self.track_id = None
+        self.mtime = None
+        self.color = None
+        self.next_check = 0.0
+
+    def read(self, fallback):
+        now = time.monotonic()
+        if now < self.next_check:
+            return self.color or fallback
+        self.next_check = now + 2.0
+
+        try:
+            result = subprocess.run(
+                ["playerctl", "--player=spotify", "metadata", "mpris:trackid"],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=2,
+            )
+            track_id = spotify_track_id(result.stdout)
+            if not track_id:
+                return self.color or fallback
+            path = SPOTIFY_ART_CACHE / f"art-{track_id}.jpg"
+            mtime = path.stat().st_mtime_ns
+            if track_id == self.track_id and mtime == self.mtime and self.color:
+                return self.color
+
+            pixels = subprocess.run(
+                [
+                    "ffmpeg", "-v", "error", "-i", str(path), "-vf", "scale=1:1",
+                    "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1",
+                ],
+                check=True,
+                capture_output=True,
+                timeout=4,
+            ).stdout
+            if len(pixels) < 3:
+                raise RuntimeError("не удалось прочитать цвет обложки")
+            self.track_id = track_id
+            self.mtime = mtime
+            self.color = enhanced_cover_color(tuple(pixels[:3]))
+        except (OSError, subprocess.SubprocessError):
+            self.next_check = now + 1.0
+        return self.color or fallback
+
+
+class MusicCapture:
+    RATE = 8000
+    FRAME_SAMPLES = 420  # 52.5 мс: короткое окно сохраняет атаку баса.
+    SAMPLES = FRAME_SAMPLES * 2  # 105 мс: один блок на допустимый BLE-интервал.
+
+    def __init__(self):
+        self.process = None
+        self.average = 0.01
+        self.bass_average = 0.001
+        self.peak_average = 0.02
+        self.previous_level = 0.0
+        self.previous_bass = 0.0
+        self.previous_peak = 0.0
+        self.last_beat = 0.0
+
+    def start(self):
+        self.stop()
+        self.process = subprocess.Popen(
+            [
+                "parec", "--device=@DEFAULT_MONITOR@", "--raw",
+                "--format=s16le", f"--rate={self.RATE}", "--channels=1",
+                "--latency-msec=40", "--process-time-msec=40",
+                "--client-name=Noctalia LED Music",
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        )
+
+    @staticmethod
+    def _band(samples, rate, frequencies):
+        power = 0.0
+        for frequency in frequencies:
+            coefficient = 2 * math.cos(2 * math.pi * frequency / rate)
+            previous = previous2 = 0.0
+            for sample in samples:
+                current = sample + coefficient * previous - previous2
+                previous2, previous = previous, current
+            power += max(0.0, previous2 * previous2 + previous * previous - coefficient * previous * previous2)
+        return math.sqrt(power / max(1, len(frequencies))) / max(1, len(samples))
+
+    def analyze(self, normalized, now=None):
+        now = time.monotonic() if now is None else now
+        level = math.sqrt(sum(sample * sample for sample in normalized) / max(1, len(normalized)))
+        peak = max((abs(sample) for sample in normalized), default=0.0)
+        bass = self._band(normalized, self.RATE, (55, 80, 110, 150, 190))
+
+        level_base = max(self.average, 0.0008)
+        bass_base = max(self.bass_average, 0.00015)
+        peak_base = max(self.peak_average, 0.002)
+        level_ratio = level / level_base
+        bass_ratio = bass / bass_base
+        peak_ratio = peak / peak_base
+        bass_rise = bass - self.previous_bass
+        level_rise = level - self.previous_level
+        peak_rise = peak - self.previous_peak
+
+        bass_attack = bass_ratio > 1.45 and bass_rise > max(0.0001, bass_base * 0.12)
+        hard_attack = (
+            bass_ratio > 1.12
+            and level_ratio > 1.35
+            and peak_ratio > 1.15
+            and level_rise > max(0.0005, level_base * 0.10)
+            and peak_rise > max(0.001, peak_base * 0.08)
+        )
+        beat = (
+            level > 0.0015
+            and now - self.last_beat >= 0.10
+            and (bass_attack or hard_attack)
+        )
+        if beat:
+            self.last_beat = now
+
+        # Slow adaptive floor: compressed tracks keep a high baseline, while a
+        # new kick still has to rise above the previous frame to trigger.
+        rate = 0.03 if beat else 0.08
+        self.average += (level - self.average) * rate
+        self.bass_average += (bass - self.bass_average) * rate
+        self.peak_average += (peak - self.peak_average) * rate
+        self.previous_level = level
+        self.previous_bass = bass
+        self.previous_peak = peak
+
+        score = max(bass_ratio / 1.45, min(bass_ratio / 1.12, level_ratio / 1.35, peak_ratio / 1.15))
+        confidence = 0 if level < 0.0015 else round(max(0.0, min(1.0, (score - 0.7) / 0.6)) * 100)
+        return confidence, beat
+
+    def read(self):
+        if self.process is None or self.process.poll() is not None:
+            self.start()
+        raw = read_exact(self.process.stdout, self.SAMPLES * 2, 1.0, "захват звука")
+        samples = array.array("h")
+        samples.frombytes(raw)
+        if sys.byteorder != "little":
+            samples.byteswap()
+        normalized = [sample / 32768.0 for sample in samples]
+        now = time.monotonic()
+        confidence = 0
+        beat = False
+        for offset in range(0, self.SAMPLES, self.FRAME_SAMPLES):
+            frame_at = now - (self.SAMPLES - offset - self.FRAME_SAMPLES) / self.RATE
+            frame_confidence, frame_beat = self.analyze(
+                normalized[offset : offset + self.FRAME_SAMPLES], now=frame_at
+            )
+            confidence = max(confidence, frame_confidence)
+            beat = beat or frame_beat
+        return confidence, beat
+
+    def stop(self):
+        if self.process and self.process.poll() is None:
+            self.process.terminate()
+            try:
+                self.process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+                self.process.wait()
+        self.process = None
+
+
+class BeatEnvelope:
+    BASE = 0.34
+    PEAK = 0.90
+    ATTACK_SECONDS = 0.045
+    RELEASE_SECONDS = 0.55
+    DRIVE_RELEASE_SECONDS = 0.48
+
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.level = 0.0
+        self.drive = 0.0
+        self.updated = None
+
+    def update(self, beat, now=None):
+        now = time.monotonic() if now is None else now
+        if self.updated is None:
+            delta = MusicCapture.SAMPLES / MusicCapture.RATE
+        else:
+            delta = max(0.001, min(0.25, now - self.updated))
+        self.updated = now
+
+        if beat:
+            self.drive = 1.0
+        else:
+            self.drive = max(0.0, self.drive - delta / self.DRIVE_RELEASE_SECONDS)
+        response = self.ATTACK_SECONDS if self.drive > self.level else self.RELEASE_SECONDS
+        self.level += (self.drive - self.level) * (1 - math.exp(-delta / response))
+        if self.level < 0.001:
+            self.level = 0.0
+        return self.BASE + (self.PEAK - self.BASE) * self.level
+
+
+class CpuUsage:
+    def __init__(self):
+        self.previous = None
+
+    def read(self):
+        values = [int(value) for value in Path("/proc/stat").read_text().splitlines()[0].split()[1:]]
+        idle = values[3] + (values[4] if len(values) > 4 else 0)
+        total = sum(values)
+        current = (idle, total)
+        if self.previous is None:
+            self.previous = current
+            return 0.0
+        idle_delta = idle - self.previous[0]
+        total_delta = total - self.previous[1]
+        self.previous = current
+        return 0.0 if total_delta <= 0 else 100 * (1 - idle_delta / total_delta)
+
+
+def ambient_color(pixels):
+    count = max(1, len(pixels) // 3)
+    bins = 36
+    hue_weight = [0.0] * bins
+    hue_rgb = [[0.0, 0.0, 0.0] for _ in range(bins)]
+    avg_r = avg_g = avg_b = 0.0
+    for index in range(count):
+        red = pixels[index * 3] / 255.0
+        green = pixels[index * 3 + 1] / 255.0
+        blue = pixels[index * 3 + 2] / 255.0
+        avg_r += red
+        avg_g += green
+        avg_b += blue
+        if max(red, green, blue) < 0.05:
+            continue
+        hue, saturation, value = colorsys.rgb_to_hsv(red, green, blue)
+        weight = (saturation**1.4) * (0.2 + 0.8 * value)
+        if weight < 0.0005:
+            continue
+        slot = int(hue * bins) % bins
+        hue_weight[slot] += weight
+        hue_rgb[slot][0] += red * weight
+        hue_rgb[slot][1] += green * weight
+        hue_rgb[slot][2] += blue * weight
+
+    avg_hue, avg_saturation, avg_value = colorsys.rgb_to_hsv(
+        avg_r / count, avg_g / count, avg_b / count
+    )
+    total_weight = sum(hue_weight)
+    if total_weight > 0.004 * count:
+        scores = [
+            0.25 * hue_weight[(index - 1) % bins]
+            + 0.5 * hue_weight[index]
+            + 0.25 * hue_weight[(index + 1) % bins]
+            for index in range(bins)
+        ]
+        peak = max(range(bins), key=lambda index: scores[index])
+        red = green = blue = weight_sum = 0.0
+        for offset, factor in ((-1, 0.5), (0, 1.0), (1, 0.5)):
+            slot = (peak + offset) % bins
+            red += hue_rgb[slot][0] * factor
+            green += hue_rgb[slot][1] * factor
+            blue += hue_rgb[slot][2] * factor
+            weight_sum += hue_weight[slot] * factor
+        if weight_sum > 0:
+            color = (red / weight_sum, green / weight_sum, blue / weight_sum)
+        else:
+            color = (avg_r / count, avg_g / count, avg_b / count)
+        hue, saturation, _value = colorsys.rgb_to_hsv(*color)
+        if saturation < 0.05:
+            hue, saturation = 0.07, 0.78
+        saturation = min(0.95, max(0.65, saturation * 1.6 + 0.08))
+    else:
+        if avg_saturation > 0.03:
+            hue = avg_hue
+            saturation = min(0.9, max(0.65, avg_saturation * 6))
+        else:
+            hue, saturation = 0.07, 0.78
+    brightness = max(0.9, min(1.0, 0.85 + 0.2 * avg_value))
+    return tuple(
+        round(channel * 255)
+        for channel in colorsys.hsv_to_rgb(hue, saturation, brightness)
+    )
+
+
+def focused_app_color(app_id, title):
+    app = (app_id or "").lower()
+    text = (title or "").lower()
+    if any(name in app for name in BROWSER_APPS):
+        return None
+    if "opencode" in app or "opencode" in text:
+        return OPENCODE_RED
+    if any(name in app for name in ("chatgpt", "codex", "openai")) or "codex" in text:
+        return CODEX_WHITE
+    if any(name in app for name in SOBER_APPS) or any(
+        name in text for name in ("sober", "roblox")
+    ):
+        return APP_BLUE
+    return None
+
+
+def ambient_effect(color, now):
+    if color == CODEX_WHITE:
+        period, floor = 7.0, 0.45
+    elif color == DESKTOP_RED:
+        period, floor = 9.0, 0.40
+    else:
+        return color
+    wave = (1 - math.cos(math.tau * now / period)) / 2
+    return tuple(round(c * (floor + (1 - floor) * wave)) for c in color)
+
+
+class FocusedAppColor:
+    INTERVAL = 0.4
+
+    def __init__(self):
+        self.checked = -1.0
+        self.color = None
+
+    def read(self):
+        now = time.monotonic()
+        if now < self.checked + self.INTERVAL:
+            return ambient_effect(self.color, now)
+        self.checked = now
+        self.color = None
+        try:
+            result = subprocess.run(
+                ["niri", "msg", "-j", "focused-window"],
+                capture_output=True,
+                text=True,
+                timeout=1.0,
+            )
+            if result.returncode == 0 and result.stdout.strip():
+                window = json.loads(result.stdout)
+                if isinstance(window, dict):
+                    self.color = focused_app_color(
+                        window.get("app_id", ""), window.get("title", "")
+                    )
+                elif window is None:
+                    # A panel can borrow focus even when the workspace is occupied.
+                    spaces = json.loads(subprocess.check_output(
+                        ["niri", "msg", "-j", "workspaces"], timeout=1.0,
+                        stderr=subprocess.DEVNULL,
+                    ))
+                    if any(w["is_focused"] and w["active_window_id"] is None for w in spaces):
+                        self.color = DESKTOP_RED
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+            pass
+        return ambient_effect(self.color, now)
+
+
+RUNNING = True
+
+
+def stop_daemon(_signum, _frame):
+    global RUNNING
+    RUNNING = False
+
+
+def send_off(led, *, reconnect):
+    try:
+        if led.characteristic is None:
+            if not reconnect:
+                return False
+            led.connect(discover_timeout=3, connect_timeout=3, gatt_timeout=2)
+        led.write(OFF_PACKET)
+        return True
+    except (dbus.DBusException, RuntimeError):
+        led.invalidate()
+        return False
+
+
+def run_daemon():
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    daemon_lock = DAEMON_LOCK_PATH.open("a+")
+    try:
+        fcntl.flock(daemon_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print("led-strip daemon уже запущен", file=sys.stderr)
+        daemon_lock.close()
+        return False
+
+    signal.signal(signal.SIGINT, stop_daemon)
+    signal.signal(signal.SIGTERM, stop_daemon)
+    if not CONFIG_PATH.exists():
+        atomic_json(CONFIG_PATH, DEFAULT_CONFIG)
+
+    led = Led()
+    capture = Capture()
+    focus_color = FocusedAppColor()
+    music = MusicCapture()
+    cover = SpotifyCover()
+    music_envelope = BeatEnvelope()
+    cpu = CpuUsage()
+    ready = False
+    next_off_attempt = 0.0
+    previous_mode = None
+    previous_brightness = None
+    sent = None
+    smoothed = None
+    current = "#000000"
+    cpu_percent = 0.0
+    audio_percent = 0
+    beat = False
+    error = None
+    last_status = 0.0
+    last_connection_check = 0.0
+
+    def publish(config, force=False):
+        nonlocal last_status
+        if not force and time.monotonic() - last_status < 1:
+            return
+        atomic_json(
+            STATUS_PATH,
+            {
+                **config,
+                "running": True,
+                "connected": ready,
+                "current": current,
+                "cpu": round(cpu_percent),
+                "audio": audio_percent,
+                "beat": beat,
+                "error": error,
+                "updated": time.time(),
+                "pid": os.getpid(),
+            },
+        )
+        last_status = time.monotonic()
+
+    while RUNNING:
+        config = read_config()
+        if not config["enabled"]:
+            capture.stop()
+            music.stop()
+            music_envelope.reset()
+            now = time.monotonic()
+            if now >= next_off_attempt:
+                if send_off(led, reconnect=True):
+                    error = None
+                    next_off_attempt = now + 60
+                else:
+                    error = "Не удалось подтвердить выключение ленты"
+                    next_off_attempt = now + 15
+            led.disconnect()
+            ready = False
+            sent = None
+            current = "#000000"
+            audio_percent = 0
+            beat = False
+            publish(config)
+            time.sleep(0.25)
+            continue
+
+        try:
+            next_off_attempt = 0.0
+            if not ready:
+                led.connect()
+                led.write(ON_PACKET)
+                led.write(brightness_packet(config["brightness"]))
+                ready = True
+                previous_brightness = config["brightness"]
+                sent = None
+                publish(config, force=True)
+
+            now = time.monotonic()
+            if now - last_connection_check >= 3:
+                last_connection_check = now
+                if not led.is_connected():
+                    raise RuntimeError("Bluetooth-соединение с лентой потеряно")
+
+            mode = config["mode"]
+            if mode != previous_mode:
+                if mode != "ambient":
+                    capture.stop()
+                if mode != "music":
+                    music.stop()
+                    audio_percent = 0
+                    beat = False
+                else:
+                    music_envelope.reset()
+                previous_mode = mode
+                smoothed = None
+                sent = None
+
+            if config["brightness"] != previous_brightness:
+                led.write(brightness_packet(config["brightness"]))
+                previous_brightness = config["brightness"]
+
+            if mode == "ambient":
+                target = focus_color.read()
+                if target is None:
+                    target = ambient_color(capture.read())
+                else:
+                    capture.stop()
+                if smoothed is None:
+                    smoothed = [float(value) for value in target]
+                else:
+                    for index, value in enumerate(target):
+                        smoothed[index] += (value - smoothed[index]) * 0.25
+                target = tuple(round(value) for value in smoothed)
+            elif mode == "load":
+                cpu_percent = cpu.read()
+                target = cpu_color(cpu_percent)
+            elif mode == "rainbow":
+                target = tuple(
+                    round(value * 255)
+                    for value in colorsys.hsv_to_rgb((time.monotonic() * 0.08) % 1, 1, 1)
+                )
+            elif mode == "music":
+                audio_percent, beat = music.read()
+                artwork = cover.read(parse_color(config["color"]))
+                if smoothed is None:
+                    smoothed = [float(value) for value in artwork]
+                else:
+                    for index, value in enumerate(artwork):
+                        smoothed[index] += (value - smoothed[index]) * 0.22
+                light = music_envelope.update(beat)
+                target = tuple(round(value * light) for value in smoothed)
+            else:
+                target = parse_color(config["color"])
+
+            output = calibrated(target)
+            if sent is None or max(abs(a - b) for a, b in zip(output, sent)) >= 3:
+                led.write(color_packet(output))
+                sent = output
+            current = color_hex(target)
+            error = None
+            publish(config)
+
+            if mode == "ambient" and capture.decoder is None:
+                time.sleep(0.08)
+            elif mode == "load":
+                time.sleep(0.4)
+            elif mode == "rainbow":
+                time.sleep(0.12)
+            elif mode == "solid":
+                time.sleep(0.2)
+        except (dbus.DBusException, RuntimeError, OSError, subprocess.SubprocessError) as caught:
+            error = str(caught)
+            ready = False
+            sent = None
+            led.invalidate()
+            capture.stop()
+            music.stop()
+            music_envelope.reset()
+            publish(config, force=True)
+            if RUNNING:
+                time.sleep(2)
+
+    capture.stop()
+    music.stop()
+    send_off(led, reconnect=False)
+    led.disconnect()
+    final = read_config()
+    atomic_json(
+        STATUS_PATH,
+        {
+            **final,
+            "running": False,
+            "connected": False,
+            "current": "#000000",
+            "cpu": round(cpu_percent),
+            "audio": 0,
+            "beat": False,
+            "error": None,
+            "updated": time.time(),
+        },
+    )
+    daemon_lock.close()
+    return True
+
+
+def combined_status():
+    config = read_config()
+    runtime = read_json(STATUS_PATH)
+    running = bool(runtime.get("running")) and time.time() - float(runtime.get("updated", 0)) < STATUS_STALE_SECONDS
+    return {
+        **runtime,
+        **config,
+        "running": running,
+        "connected": bool(runtime.get("connected")) if running else False,
+        "current": runtime.get("current", config["color"]),
+        "cpu": int(runtime.get("cpu", 0) or 0),
+        "audio": int(runtime.get("audio", 0) or 0),
+        "beat": runtime.get("beat") is True,
+        "error": runtime.get("error") if running else None,
+    }
+
+
+def usage():
+    print("usage: ledctl status|power on|off|toggle|mode solid|ambient|load|rainbow|music|brightness 1..100|color #RRGGBB|daemon", file=sys.stderr)
+    return 2
+
+
+def main(argv):
+    command = argv[0] if argv else "status"
+    if command == "daemon":
+        return 0 if run_daemon() else 1
+    if command == "status":
+        print(json.dumps(combined_status(), ensure_ascii=False))
+        return 0
+    if command == "power" and len(argv) == 2:
+        value = argv[1]
+        if value == "toggle":
+            update_config(toggle_enabled=True)
+            return 0
+        elif value in {"on", "off"}:
+            enabled = value == "on"
+        else:
+            return usage()
+        update_config({"enabled": enabled})
+        return 0
+    if command == "mode" and len(argv) == 2 and argv[1] in MODES:
+        update_config({"mode": argv[1], "enabled": True})
+        return 0
+    if command == "brightness" and len(argv) == 2:
+        try:
+            value = int(argv[1])
+        except ValueError:
+            return usage()
+        if not 1 <= value <= 100:
+            return usage()
+        update_config({"brightness": value})
+        return 0
+    if command == "color" and len(argv) == 2:
+        value = argv[1].upper()
+        if not re.fullmatch(r"#[0-9A-F]{6}", value):
+            return usage()
+        update_config({"color": value, "mode": "solid", "enabled": True})
+        return 0
+    if command == "self-test":
+        assert calibrated((255, 255, 255)) == (255, 85, 55)
+        assert calibrated((0, 255, 0)) == (0, 255, 0)
+        assert cpu_color(0) == (0, 255, 0)
+        assert cpu_color(50) == (255, 255, 0)
+        assert cpu_color(100) == (255, 0, 0)
+        assert len(color_packet((1, 2, 3))) == 9
+        assert normalize_config({})["enabled"] is False
+        assert "music" in MODES
+        assert spotify_track_id("/com/spotify/track/0R7BWzdXe7BVtGgFV6jqay") == "0R7BWzdXe7BVtGgFV6jqay"
+        assert enhanced_cover_color((213, 211, 216)) == (225, 222, 230)
+        white_page = ambient_color([255, 255, 255] * 16)
+        assert max(white_page) - min(white_page) > 80
+        assert max(ambient_color([0, 0, 0] * 16)) >= 200
+        blue_page = ambient_color(([0, 0, 255] * 8 + [255, 255, 255] * 8) * 2)
+        assert blue_page[2] > blue_page[0] and blue_page[2] > blue_page[1]
+        assert focused_app_color("ai.opencode.desktop", "OpenCode") == OPENCODE_RED
+        assert focused_app_color("chatgpt", "ChatGPT") == CODEX_WHITE
+        assert OPENCODE_RED != CODEX_WHITE
+        assert focused_app_color("org.vinegarhq.Sober", "Roblox") == APP_BLUE
+        assert focused_app_color("firefox", "ChatGPT — Mozilla Firefox") is None
+        assert focused_app_color("chromium", "OpenCode") is None
+        assert ambient_effect(CODEX_WHITE, 0) == (101, 108, 115)
+        assert ambient_effect(CODEX_WHITE, 3.5) == CODEX_WHITE
+        assert ambient_effect(DESKTOP_RED, 0) == (30, 0, 0)
+        assert ambient_effect(DESKTOP_RED, 4.5) == (76, 0, 0)
+        assert ambient_effect(DESKTOP_RED, 9) == (30, 0, 0)
+        for fixed in (OPENCODE_RED, APP_BLUE, None):
+            assert ambient_effect(fixed, 2) == fixed
+        assert focused_app_color("kitty", "bash") is None
+        detector = MusicCapture()
+        silence = [0.0] * detector.FRAME_SAMPLES
+        kick = [0.75 * math.sin(2 * math.pi * 110 * i / detector.RATE) for i in range(detector.FRAME_SAMPLES)]
+        assert detector.analyze(silence, now=0.0) == (0, False)
+        assert detector.analyze(kick, now=0.2)[1] is True
+        assert detector.analyze(kick, now=0.25)[1] is False
+        envelope = BeatEnvelope()
+        assert envelope.update(False, now=0.0) == envelope.BASE
+        rising = envelope.update(True, now=0.105)
+        assert envelope.BASE < rising < envelope.PEAK
+        falling = envelope.update(False, now=0.210)
+        assert envelope.BASE < falling < rising < envelope.PEAK
+        settled = None
+        for index in range(1, 51):
+            settled = envelope.update(False, now=0.210 + index * 0.105)
+        assert abs(settled - envelope.BASE) < 0.01
+        print("ok")
+        return 0
+    return usage()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
